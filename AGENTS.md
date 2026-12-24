@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## NEXORA architecture
+- Use TanStack file routes and shared domain components for discovery, studio, account and community; each page keeps its own route and metadata.
+- Keep the disconnected adapter in React context for a session-only, clearly labeled demo; never treat it as trusted authentication or server authorization.
+- Target Cloudflare D1/R2/KV with documented contracts; do not enable alternate infrastructure or paid services without the owner's choice.

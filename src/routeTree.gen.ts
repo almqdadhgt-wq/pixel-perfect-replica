@@ -10,33 +10,284 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CollectionsRouteImport } from './routes/collections'
+import { Route as DownloadsRouteImport } from './routes/downloads'
+import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as FollowingRouteImport } from './routes/following'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as NewRouteImport } from './routes/new'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as TrendingRouteImport } from './routes/trending'
+import { Route as AppsIndexRouteImport } from './routes/apps.index'
+import { Route as AppsSlugRouteImport } from './routes/apps.$slug'
+import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
+import { Route as DevelopersIndexRouteImport } from './routes/developers.index'
+import { Route as DevelopersUsernameRouteImport } from './routes/developers.$username'
+import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as GamesSlugRouteImport } from './routes/games.$slug'
+import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
+import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollectionsRoute = CollectionsRouteImport.update({
+  id: '/collections',
+  path: '/collections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavoritesRoute = FavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FollowingRoute = FollowingRouteImport.update({
+  id: '/following',
+  path: '/following',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewRoute = NewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrendingRoute = TrendingRouteImport.update({
+  id: '/trending',
+  path: '/trending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppsIndexRoute = AppsIndexRouteImport.update({
+  id: '/apps/',
+  path: '/apps/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppsSlugRoute = AppsSlugRouteImport.update({
+  id: '/apps/$slug',
+  path: '/apps/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
+  id: '/categories/$slug',
+  path: '/categories/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevelopersIndexRoute = DevelopersIndexRouteImport.update({
+  id: '/developers/',
+  path: '/developers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevelopersUsernameRoute = DevelopersUsernameRouteImport.update({
+  id: '/developers/$username',
+  path: '/developers/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesIndexRoute = GamesIndexRouteImport.update({
+  id: '/games/',
+  path: '/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesSlugRoute = GamesSlugRouteImport.update({
+  id: '/games/$slug',
+  path: '/games/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/collections': typeof CollectionsRoute
+  '/downloads': typeof DownloadsRoute
+  '/explore': typeof ExploreRoute
+  '/favorites': typeof FavoritesRoute
+  '/following': typeof FollowingRoute
+  '/history': typeof HistoryRoute
+  '/library': typeof LibraryRoute
+  '/new': typeof NewRoute
+  '/search': typeof SearchRoute
+  '/trending': typeof TrendingRoute
+  '/apps/$slug': typeof AppsSlugRoute
+  '/categories/$slug': typeof CategoriesSlugRoute
+  '/developers/$username': typeof DevelopersUsernameRoute
+  '/games/$slug': typeof GamesSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/apps/': typeof AppsIndexRoute
+  '/developers/': typeof DevelopersIndexRoute
+  '/games/': typeof GamesIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/collections': typeof CollectionsRoute
+  '/downloads': typeof DownloadsRoute
+  '/explore': typeof ExploreRoute
+  '/favorites': typeof FavoritesRoute
+  '/following': typeof FollowingRoute
+  '/history': typeof HistoryRoute
+  '/library': typeof LibraryRoute
+  '/new': typeof NewRoute
+  '/search': typeof SearchRoute
+  '/trending': typeof TrendingRoute
+  '/apps/$slug': typeof AppsSlugRoute
+  '/categories/$slug': typeof CategoriesSlugRoute
+  '/developers/$username': typeof DevelopersUsernameRoute
+  '/games/$slug': typeof GamesSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/apps': typeof AppsIndexRoute
+  '/developers': typeof DevelopersIndexRoute
+  '/games': typeof GamesIndexRoute
+  '/projects': typeof ProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/collections': typeof CollectionsRoute
+  '/downloads': typeof DownloadsRoute
+  '/explore': typeof ExploreRoute
+  '/favorites': typeof FavoritesRoute
+  '/following': typeof FollowingRoute
+  '/history': typeof HistoryRoute
+  '/library': typeof LibraryRoute
+  '/new': typeof NewRoute
+  '/search': typeof SearchRoute
+  '/trending': typeof TrendingRoute
+  '/apps/$slug': typeof AppsSlugRoute
+  '/categories/$slug': typeof CategoriesSlugRoute
+  '/developers/$username': typeof DevelopersUsernameRoute
+  '/games/$slug': typeof GamesSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/apps/': typeof AppsIndexRoute
+  '/developers/': typeof DevelopersIndexRoute
+  '/games/': typeof GamesIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/collections'
+    | '/downloads'
+    | '/explore'
+    | '/favorites'
+    | '/following'
+    | '/history'
+    | '/library'
+    | '/new'
+    | '/search'
+    | '/trending'
+    | '/apps/$slug'
+    | '/categories/$slug'
+    | '/developers/$username'
+    | '/games/$slug'
+    | '/projects/$slug'
+    | '/apps/'
+    | '/developers/'
+    | '/games/'
+    | '/projects/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/collections'
+    | '/downloads'
+    | '/explore'
+    | '/favorites'
+    | '/following'
+    | '/history'
+    | '/library'
+    | '/new'
+    | '/search'
+    | '/trending'
+    | '/apps/$slug'
+    | '/categories/$slug'
+    | '/developers/$username'
+    | '/games/$slug'
+    | '/projects/$slug'
+    | '/apps'
+    | '/developers'
+    | '/games'
+    | '/projects'
+  id:
+    | '__root__'
+    | '/'
+    | '/collections'
+    | '/downloads'
+    | '/explore'
+    | '/favorites'
+    | '/following'
+    | '/history'
+    | '/library'
+    | '/new'
+    | '/search'
+    | '/trending'
+    | '/apps/$slug'
+    | '/categories/$slug'
+    | '/developers/$username'
+    | '/games/$slug'
+    | '/projects/$slug'
+    | '/apps/'
+    | '/developers/'
+    | '/games/'
+    | '/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CollectionsRoute: typeof CollectionsRoute
+  DownloadsRoute: typeof DownloadsRoute
+  ExploreRoute: typeof ExploreRoute
+  FavoritesRoute: typeof FavoritesRoute
+  FollowingRoute: typeof FollowingRoute
+  HistoryRoute: typeof HistoryRoute
+  LibraryRoute: typeof LibraryRoute
+  NewRoute: typeof NewRoute
+  SearchRoute: typeof SearchRoute
+  TrendingRoute: typeof TrendingRoute
+  AppsSlugRoute: typeof AppsSlugRoute
+  CategoriesSlugRoute: typeof CategoriesSlugRoute
+  DevelopersUsernameRoute: typeof DevelopersUsernameRoute
+  GamesSlugRoute: typeof GamesSlugRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
+  AppsIndexRoute: typeof AppsIndexRoute
+  DevelopersIndexRoute: typeof DevelopersIndexRoute
+  GamesIndexRoute: typeof GamesIndexRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +299,163 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/collections': {
+      id: '/collections'
+      path: '/collections'
+      fullPath: '/collections'
+      preLoaderRoute: typeof CollectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/downloads': {
+      id: '/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof DownloadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favorites': {
+      id: '/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/following': {
+      id: '/following'
+      path: '/following'
+      fullPath: '/following'
+      preLoaderRoute: typeof FollowingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new': {
+      id: '/new'
+      path: '/new'
+      fullPath: '/new'
+      preLoaderRoute: typeof NewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trending': {
+      id: '/trending'
+      path: '/trending'
+      fullPath: '/trending'
+      preLoaderRoute: typeof TrendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apps/': {
+      id: '/apps/'
+      path: '/apps'
+      fullPath: '/apps/'
+      preLoaderRoute: typeof AppsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apps/$slug': {
+      id: '/apps/$slug'
+      path: '/apps/$slug'
+      fullPath: '/apps/$slug'
+      preLoaderRoute: typeof AppsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categories/$slug': {
+      id: '/categories/$slug'
+      path: '/categories/$slug'
+      fullPath: '/categories/$slug'
+      preLoaderRoute: typeof CategoriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developers/': {
+      id: '/developers/'
+      path: '/developers'
+      fullPath: '/developers/'
+      preLoaderRoute: typeof DevelopersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developers/$username': {
+      id: '/developers/$username'
+      path: '/developers/$username'
+      fullPath: '/developers/$username'
+      preLoaderRoute: typeof DevelopersUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/': {
+      id: '/games/'
+      path: '/games'
+      fullPath: '/games/'
+      preLoaderRoute: typeof GamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/$slug': {
+      id: '/games/$slug'
+      path: '/games/$slug'
+      fullPath: '/games/$slug'
+      preLoaderRoute: typeof GamesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$slug': {
+      id: '/projects/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CollectionsRoute: CollectionsRoute,
+  DownloadsRoute: DownloadsRoute,
+  ExploreRoute: ExploreRoute,
+  FavoritesRoute: FavoritesRoute,
+  FollowingRoute: FollowingRoute,
+  HistoryRoute: HistoryRoute,
+  LibraryRoute: LibraryRoute,
+  NewRoute: NewRoute,
+  SearchRoute: SearchRoute,
+  TrendingRoute: TrendingRoute,
+  AppsSlugRoute: AppsSlugRoute,
+  CategoriesSlugRoute: CategoriesSlugRoute,
+  DevelopersUsernameRoute: DevelopersUsernameRoute,
+  GamesSlugRoute: GamesSlugRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
+  AppsIndexRoute: AppsIndexRoute,
+  DevelopersIndexRoute: DevelopersIndexRoute,
+  GamesIndexRoute: GamesIndexRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
