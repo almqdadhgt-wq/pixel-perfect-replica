@@ -29,8 +29,8 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
   messages: {
     ar: "الرسائل",
     en: "Messages",
-    description: "المراسلات غير متاحة قبل تشغيل الحسابات. لا يتم إرسال أو تخزين رسائل خاصة هنا.",
-    english: "Messaging is unavailable until accounts are connected. No private messages are sent or stored here.",
+    description: "أُضيف محرك المحادثات والمجموعات إلى API مع حفظ الرسائل والتحقق من عضوية المحادثة. واجهة تسجيل الدخول وإصدار الجلسات لم تكتمل بعد، لذلك لم نفتح المراسلة للمستخدمين.",
+    english: "The API now has private conversations and group messaging with persistent messages and membership checks. The sign-in and session-issuance flow is not finished, so messaging is not open to users yet.",
   },
   help: {
     ar: "المساعدة",
@@ -339,7 +339,8 @@ export function PlatformPage({ kind }: { kind: string }) {
           <ul>
             <li>{ar ? "مصادقة المستخدمين وربط المسودات بقاعدة البيانات." : "User authentication and syncing drafts to the database."}</li>
             <li>{ar ? "تفعيل R2 ورفع الملفات وفحصها قبل التوزيع." : "Enable R2 and implement file uploads and scanning before distribution."}</li>
-            <li>{ar ? "المراجعات والمجتمع والإشعارات والمراسلات." : "Reviews, community posts, notifications and messaging."}</li>
+            <li>{ar ? "تسجيل الدخول وإصدار الجلسات، ثم ربط واجهة الرسائل والمجموعات." : "Sign-in and session issuance, then connect the messaging and groups interface."}</li>
+            <li>{ar ? "إدارة أعضاء المجموعات، إيصالات القراءة والإشعارات الفورية." : "Group member management, read receipts and real-time notifications."}</li>
             <li>{ar ? "إعداد بيانات جهة التشغيل وسياسات الخصوصية والشروط." : "Supply operator details and finalize privacy and terms policies."}</li>
           </ul>
         </article>
