@@ -140,3 +140,32 @@ export async function getApiHealth(): Promise<ApiHealth> {
   }
   return body;
 }
+
+export type ApiCommunityPost = {
+  id: string;
+  body: string;
+  createdAt: string;
+  username: string;
+  displayName: string;
+};
+
+export type ApiReview = {
+  id: string;
+  rating: number;
+  body: string;
+  createdAt: string;
+  username: string;
+  displayName: string;
+};
+
+export async function getPublicCommunityPosts(page = 1, limit = 20): Promise<ApiCommunityPost[]> {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return apiGet<ApiCommunityPost[]>(`/api/community/posts?${params.toString()}`);
+}
+
+export async function getPublicReviews(slug: string, page = 1, limit = 20): Promise<ApiReview[]> {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return apiGet<ApiReview[]>(
+    `/api/projects/${encodeURIComponent(slug)}/reviews?${params.toString()}`,
+  );
+}
