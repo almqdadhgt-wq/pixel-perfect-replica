@@ -273,6 +273,77 @@ export default {
       );
     }
 
+    if (url.pathname === "/api/community/posts") {
+      const page = safeInt(url.searchParams.get("page"), 1, 1, 10000);
+      const limit = safeInt(url.searchParams.get("limit"), 20, 1, 50);
+      const rows = await env.DB
+        .prepare(
+          "SELECT post.id, post.body, post.created_at, user.username, user.display_name " +
+            "FROM community_posts post JOIN users user ON user.id = post.author_id " +
+            "WHERE post.status = 'visible' AND user.status = 'active' " +
+            "ORDER BY post.created_at DESC LIMIT ? OFFSET ?",
+        )
+        .bind(limit, (page - 1) * limit)
+        .all();
+
+      const data = (rows.results || []).map((row) => ({
+        id: row.id,
+        body: row.body,
+        createdAt: row.created_at,
+        username: row.username,
+        displayName: row.display_name,
+      }));
+
+      return json(
+        { ok: true, data, pagination: { page, limit } },
+        200,
+        { "cache-control": "public, max-age=15" },
+      );
+    }
+
+    const reviewsMatch = url.pathname.match(
+      /^\\/api\\/projects\\/([a-z0-9][a-z0-9-]{0,79})\\/reviews$/i,
+    );
+
+    if (reviewsMatch) {
+      const project = await env.DB
+        .prepare(
+          "SELECT id FROM projects WHERE slug = ? AND status = 'published' AND visibility = 'public' LIMIT 1",
+        )
+        .bind(reviewsMatch[1])
+        .first();
+
+      if (!project) return fail("not_found", "Published project not found.", 404);
+
+      const page = safeInt(url.searchParams.get("page"), 1, 1, 10000);
+      const limit = safeInt(url.searchParams.get("limit"), 20, 1, 50);
+      const rows = await env.DB
+        .prepare(
+          "SELECT review.id, review.rating, review.body, review.created_at, " +
+            "user.username, user.display_name " +
+            "FROM reviews review JOIN users user ON user.id = review.user_id " +
+            "WHERE review.project_id = ? AND review.status = 'visible' AND user.status = 'active' " +
+            "ORDER BY review.created_at DESC LIMIT ? OFFSET ?",
+        )
+        .bind(project.id, limit, (page - 1) * limit)
+        .all();
+
+      const data = (rows.results || []).map((row) => ({
+        id: row.id,
+        rating: Number(row.rating),
+        body: row.body,
+        createdAt: row.created_at,
+        username: row.username,
+        displayName: row.display_name,
+      }));
+
+      return json(
+        { ok: true, data, pagination: { page, limit } },
+        200,
+        { "cache-control": "public, max-age=15" },
+      );
+    }
+
     const projectMatch = url.pathname.match(
       /^\/api\/projects\/([a-z0-9][a-z0-9-]{0,79})$/i,
     );
