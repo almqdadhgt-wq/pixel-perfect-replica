@@ -115,3 +115,28 @@ export async function getPublicDeveloper(username: string): Promise<{
     projects: item.projects.map(toProject),
   };
 }
+
+export type ApiHealth = {
+  ok: boolean;
+  service: string;
+  version: string;
+  services: {
+    api: string;
+    database: string;
+    cache: string;
+    fileStorage: string;
+  };
+};
+
+export async function getApiHealth(): Promise<ApiHealth> {
+  const response = await fetch(`${NEXORA_API_URL}/api/health`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "omit",
+  });
+  const body = (await response.json()) as ApiHealth;
+  if (!response.ok || !body.ok) {
+    throw new Error("NEXORA services are not fully available.");
+  }
+  return body;
+}
