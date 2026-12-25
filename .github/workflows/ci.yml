@@ -40,3 +40,6 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+      - name: Smoke test deployed Cloudflare API
+        run: curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 2 https://nexora-api.almqdadhgt-nexora.workers.dev/api/health
