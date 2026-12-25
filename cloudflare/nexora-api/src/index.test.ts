@@ -188,6 +188,38 @@ describe("NEXORA public API Worker", () => {
     expect(response.status).toBe(401);
   });
 
+  it("exposes only published creator games in the public catalogue", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/games/catalog"),
+      env,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, data: [] });
+    expect(env.statements.some((sql) => sql.includes("creator_games") && sql.includes("status = 'published'"))).toBe(true);
+  });
+
+  it("requires authentication before a creator can publish a game", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/creator/games", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          title: "Test Game",
+          description: "A test game description that is long enough.",
+          category: "Arcade",
+          platform: "web",
+          webUrl: "https://example.com/game",
+          version: "1.0.0",
+        }),
+      }),
+      env,
+    );
+    expect(response.status).toBe(401);
+    expect(env.statements.some((sql) => sql.includes("INSERT INTO creator_games"))).toBe(false);
+  });
+
   it("requires a valid session before creating a group", async () => {
     const env = createEnv();
     const response = await worker.fetch(
