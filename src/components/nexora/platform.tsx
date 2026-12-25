@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck, Trash2, FolderOpen, Save, UserRound, Globe2, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { PageTitle, DemoNotice, Empty } from "./layout";
 import { useDemo } from "./state";
 import { validatePublish } from "@/lib/catalog";
+import { getPublicCommunityPosts, type ApiCommunityPost } from "@/lib/nexora-api";
 
 const pages: Record<string, { ar: string; en: string; description: string; english: string }> = {
   community: {
@@ -246,12 +247,78 @@ function SettingsPage() {
   );
 }
 
+function CommunityPage() {
+  const { lang } = useDemo();
+  const ar = lang === "ar";
+  const [posts, setPosts] = useState<ApiCommunityPost[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    let active = true;
+    getPublicCommunityPosts(1, 30)
+      .then((items) => {
+        if (active) {
+          setPosts(items);
+          setStatus("ready");
+        }
+      })
+      .catch(() => {
+        if (active) setStatus("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <>
+      <PageTitle
+        title={ar ? "المجتمع" : "Community"}
+        description={ar ? "منشورات عامة اعتمدت للمشاهدة من فريق الإشراف." : "Public posts approved for display by moderators."}
+      />
+      <div className="demo-notice">
+        <ShieldCheck size={16} />
+        <span>
+          {ar
+            ? "يعرض المجتمع المنشورات المعتمدة فقط. إنشاء المنشورات العامة معطّل حتى تفعيل الحسابات والإشراف."
+            : "Only approved posts are displayed. Public posting is disabled until accounts and moderation are enabled."}
+        </span>
+      </div>
+      {status === "loading" ? (
+        <Empty title={ar ? "جارٍ تحميل المجتمع" : "Loading community"} description={ar ? "نقرأ المنشورات العامة من Cloudflare." : "Reading public posts from Cloudflare."} />
+      ) : status === "error" ? (
+        <Empty title={ar ? "تعذر تحميل المجتمع" : "Community unavailable"} description={ar ? "لم نتمكن من قراءة المنشورات العامة." : "The public community feed could not be reached."} />
+      ) : posts.length ? (
+        <div className="community-feed">
+          {posts.map((post) => (
+            <article className="platform-panel" key={post.id}>
+              <div className="collection-actions">
+                <strong>{post.displayName}</strong>
+                <span className="tiny">@{post.username}</span>
+                <span className="tiny">{new Date(post.createdAt).toLocaleString(ar ? "ar" : "en")}</span>
+              </div>
+              <p className="community-post-body">{post.body}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <Empty
+          title={ar ? "لا توجد منشورات معتمدة بعد" : "No approved posts yet"}
+          description={ar ? "ستظهر هنا المنشورات التي يراجعها المشرفون ويعتمدونها." : "Posts will appear here after moderator review and approval."}
+        />
+      )}
+      <DemoNotice />
+    </>
+  );
+}
+
 export function PlatformPage({ kind }: { kind: string }) {
   const { lang } = useDemo();
   const ar = lang === "ar";
 
   if (kind === "publish") return <PublishDraftPage />;
   if (kind === "dashboard") return <DashboardPage />;
+  if (kind === "community") return <CommunityPage />;
   if (kind === "profile") return <ProfilePage />;
   if (kind === "settings") return <SettingsPage />;
 
