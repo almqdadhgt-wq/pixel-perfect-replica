@@ -136,13 +136,14 @@ export default {
       /^\/api\/conversations\/[a-zA-Z0-9_-]+(?:\/messages|\/members|\/leave)?$/.test(url.pathname);
     const authRoute = /^\/api\/auth\/(register|login|logout|me)$/.test(url.pathname);
     const gameScoreRoute = /^\/api\/games\/[a-z0-9-]+\/scores$/.test(url.pathname);
+    const creatorGameRoute = url.pathname === "/api/creator/games";
     const allowedMethod = request.method === "GET" || request.method === "POST";
-    if (!allowedMethod || (request.method === "POST" && !messagingRoute && !authRoute && !gameScoreRoute)) {
+    if (!allowedMethod || (request.method === "POST" && !messagingRoute && !authRoute && !gameScoreRoute && !creatorGameRoute)) {
       return fail("method_not_allowed", "This API route does not allow that method.", 405);
     }
 
     let currentUser = null;
-    if (messagingRoute || url.pathname === "/api/auth/me" || url.pathname === "/api/auth/logout" || gameScoreRoute) {
+    if (messagingRoute || url.pathname === "/api/auth/me" || url.pathname === "/api/auth/logout" || gameScoreRoute || creatorGameRoute) {
       try { currentUser = await authenticatedUser(request, env); }
       catch { return fail("auth_unavailable", "Authentication service is unavailable.", 503); }
       if (!currentUser) return fail("unauthorized", "Sign in is required for messaging.", 401);
@@ -236,6 +237,69 @@ export default {
       const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/, "").trim();
       if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await hashToken(token)).run();
       return json({ ok: true, data: { signedOut: true } });
+    }
+
+
+    if (url.pathname === "/api/games/catalog" && request.method === "GET") {
+      const limit = safeInt(url.searchParams.get("limit"), 48, 1, 100);
+      const rows = await env.DB.prepare(
+        "SELECT g.slug, g.title, g.description, g.category, g.platform, g.web_url, g.android_url, g.version, g.icon_url, g.created_at, u.username, u.display_name " +
+        "FROM creator_games g JOIN users u ON u.id = g.owner_id WHERE g.status = 'published' AND u.status = 'active' " +
+        "ORDER BY g.created_at DESC LIMIT ?",
+      ).bind(limit).all();
+      return json({ ok: true, data: rows.results || [] }, 200, { "cache-control": "public, max-age=30" });
+    }
+
+    const publicGameMatch = url.pathname.match(/^\/api\/games\/catalog\/([a-z0-9-]+)$/);
+    if (publicGameMatch && request.method === "GET") {
+      const row = await env.DB.prepare(
+        "SELECT g.slug, g.title, g.description, g.category, g.platform, g.web_url, g.android_url, g.version, g.icon_url, g.created_at, u.username, u.display_name " +
+        "FROM creator_games g JOIN users u ON u.id = g.owner_id WHERE g.slug = ? AND g.status = 'published' AND u.status = 'active' LIMIT 1",
+      ).bind(publicGameMatch[1]).first();
+      if (!row) return fail("game_not_found", "This game is not publicly available.", 404);
+      return json({ ok: true, data: row });
+    }
+
+    if (creatorGameRoute && request.method === "GET") {
+      const rows = await env.DB.prepare(
+        "SELECT slug, title, description, category, platform, web_url, android_url, version, icon_url, status, created_at " +
+        "FROM creator_games WHERE owner_id = ? ORDER BY created_at DESC LIMIT 100",
+      ).bind(currentUser.id).all();
+      return json({ ok: true, data: rows.results || [] });
+    }
+
+    if (creatorGameRoute && request.method === "POST") {
+      const input = await readJson(request);
+      const title = String(input?.title || "").trim();
+      const description = String(input?.description || "").trim();
+      const category = String(input?.category || "Other").trim().slice(0, 40);
+      const platform = String(input?.platform || "");
+      const version = String(input?.version || "1.0.0").trim().slice(0, 24);
+      const webUrl = typeof input?.webUrl === "string" ? input.webUrl.trim() : "";
+      const androidUrl = typeof input?.androidUrl === "string" ? input.androidUrl.trim() : "";
+      const iconUrl = typeof input?.iconUrl === "string" ? input.iconUrl.trim() : "";
+      const validHttps = (value) => {
+        if (!value || value.length > 2048) return false;
+        try { const parsed = new URL(value); return parsed.protocol === "https:" && !parsed.username && !parsed.password; }
+        catch { return false; }
+      };
+      if (title.length < 3 || title.length > 80) return fail("invalid_title", "Game title must contain 3 to 80 characters.", 400);
+      if (description.length < 20 || description.length > 4000) return fail("invalid_description", "Description must contain 20 to 4000 characters.", 400);
+      if (!["web", "android", "both"].includes(platform)) return fail("invalid_platform", "Choose web, android or both.", 400);
+      if (!/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,23}$/.test(version)) return fail("invalid_version", "Provide a valid version label.", 400);
+      if ((platform === "web" || platform === "both") && !validHttps(webUrl)) return fail("invalid_web_url", "Browser games require a valid HTTPS playable URL.", 400);
+      if ((platform === "android" || platform === "both") && !validHttps(androidUrl)) return fail("invalid_android_url", "Android games require a valid HTTPS download URL.", 400);
+      if (iconUrl && !validHttps(iconUrl)) return fail("invalid_icon_url", "Game artwork must use HTTPS.", 400);
+      const baseSlug = title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "game";
+      const slug = baseSlug + "-" + crypto.randomUUID().slice(0, 8);
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO creator_games (id, slug, owner_id, title, description, category, platform, web_url, android_url, version, icon_url, status) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')",
+      ).bind(id, slug, currentUser.id, title, description, category || "Other", platform,
+        platform === "android" ? null : webUrl, platform === "web" ? null : androidUrl,
+        version, iconUrl || null).run();
+      return json({ ok: true, data: { id, slug, title, platform, status: "published" } }, 201);
     }
 
     const leaderboardMatch = url.pathname.match(/^\/api\/games\/([a-z0-9-]+)\/leaderboard$/);
