@@ -55,6 +55,21 @@ async function hashToken(token) {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+
+async function allowAuthAttempt(env, request, action, limit, windowSeconds) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const key = await hashToken(action + ":" + ip);
+  const window = "-" + windowSeconds + " seconds";
+  const row = await env.DB.prepare(
+    "INSERT INTO auth_rate_limits (rate_key, attempts, window_started_at) VALUES (?, 1, datetime('now')) " +
+    "ON CONFLICT(rate_key) DO UPDATE SET " +
+    "attempts = CASE WHEN window_started_at <= datetime('now', ?) THEN 1 ELSE attempts + 1 END, " +
+    "window_started_at = CASE WHEN window_started_at <= datetime('now', ?) THEN datetime('now') ELSE window_started_at END " +
+    "RETURNING attempts",
+  ).bind(key, window, window).first();
+  return Number(row?.attempts || 0) <= limit;
+}
+
 async function issueSession(env, userId) {
   const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
   const token = encodeBase64(tokenBytes).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -166,6 +181,7 @@ export default {
  
 
     if (url.pathname === "/api/auth/register" && request.method === "POST") {
+      if (!(await allowAuthAttempt(env, request, "register", 5, 3600))) return fail("rate_limited", "Too many account creation attempts. Try again later.", 429);
       const input = await readJson(request);
       const username = String(input?.username || "").trim().toLowerCase();
       const displayName = String(input?.displayName || username).trim();
@@ -192,6 +208,7 @@ export default {
     }
 
     if (url.pathname === "/api/auth/login" && request.method === "POST") {
+      if (!(await allowAuthAttempt(env, request, "login", 10, 600))) return fail("rate_limited", "Too many sign-in attempts. Try again in a few minutes.", 429);
       const input = await readJson(request);
       const username = String(input?.username || "").trim().toLowerCase();
       const password = typeof input?.password === "string" ? input.password : "";
