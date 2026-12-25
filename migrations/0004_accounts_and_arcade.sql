@@ -16,3 +16,9 @@ CREATE INDEX IF NOT EXISTS game_scores_leaderboard_idx
   ON game_scores(game_slug, score DESC, created_at ASC);
 CREATE INDEX IF NOT EXISTS game_scores_user_idx
   ON game_scores(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS auth_rate_limits (
+  rate_key TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  window_started_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
