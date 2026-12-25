@@ -1,0 +1,107 @@
+import { describe, expect, it, vi } from "vitest";
+import worker from "./index.js";
+
+function createEnv() {
+  const statements: string[] = [];
+  const DB = {
+    prepare: vi.fn((sql: string) => {
+      statements.push(sql);
+      const statement = {
+        bind() {
+          return statement;
+        },
+        async first() {
+          if (sql.includes("COUNT(*) AS total")) return { total: 0 };
+          if (sql.includes("SELECT 1 AS ok")) return { ok: 1 };
+          return null;
+        },
+        async all() {
+          return { results: [] };
+        },
+      };
+      return statement;
+    }),
+  };
+  const CACHE = {
+    get: vi.fn(async () => null),
+    put: vi.fn(async () => undefined),
+  };
+  return { DB, CACHE, statements };
+}
+
+describe("NEXORA public API Worker", () => {
+  it("reports API, D1 and KV health", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/health"),
+      env,
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.services).toMatchObject({
+      api: "ok",
+      database: "ok",
+      cache: "ok",
+      fileStorage: "not_enabled",
+    });
+  });
+
+  it("returns an empty public catalog without fake listings", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/projects?type=game"),
+      env,
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      ok: true,
+      data: [],
+      pagination: { page: 1, limit: 24, total: 0, totalPages: 0 },
+    });
+    expect(env.statements.some((sql) => sql.includes("p.status = 'published'"))).toBe(true);
+  });
+
+  it("rejects unsupported project types", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/projects?type=weapon"),
+      env,
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      error: { code: "invalid_type" },
+    });
+  });
+
+  it("does not expose write endpoints before authentication is configured", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/projects", { method: "POST" }),
+      env,
+    );
+
+    expect(response.status).toBe(405);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      error: { code: "method_not_allowed" },
+    });
+  });
+
+  it("handles browser preflight without enabling credentials", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/projects", { method: "OPTIONS" }),
+      env,
+    );
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.get("access-control-allow-credentials")).toBeNull();
+  });
+});
