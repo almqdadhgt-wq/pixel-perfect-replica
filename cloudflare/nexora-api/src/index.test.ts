@@ -140,4 +140,31 @@ describe("NEXORA public API Worker", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
     expect(response.headers.get("access-control-allow-credentials")).toBeNull();
   });
+  it("requires a valid session before listing private conversations", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/conversations"),
+      env,
+    );
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      error: { code: "unauthorized" },
+    });
+  });
+
+  it("requires a valid session before creating a group", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/conversations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: "group", title: "Test", members: [] }),
+      }),
+      env,
+    );
+    expect(response.status).toBe(401);
+    expect(env.statements.some((sql) => sql.includes("INSERT INTO conversations"))).toBe(false);
+  });
+
 });
