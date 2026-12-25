@@ -86,6 +86,7 @@ function PublishDraftPage() {
         title: title.trim(),
         description: description.trim(),
         type,
+        category: category.trim(),
         version,
         url: url.trim(),
         status: "draft",
@@ -174,7 +175,7 @@ function DashboardPage() {
               <div className="collection-cover"><FolderOpen size={34} /><span>{ar ? "مسودة محلية" : "Local draft"}</span></div>
               <div>
                 <b>{draft.title}</b>
-                <p>{draft.type} · {draft.version}</p>
+                <p>{draft.type} · {draft.category} · {draft.version}</p>
                 <p>{draft.description.slice(0, 140)}</p>
                 <div className="collection-actions">
                   <span className="tiny">{ar ? "غير منشور" : "Not published"}</span>
