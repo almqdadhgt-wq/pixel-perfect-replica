@@ -9,7 +9,7 @@ This project was initially built with [Lovable](https://lovable.dev). The Lovabl
 - React, TypeScript, TanStack Start and Vite frontend.
 - Cloudflare D1 database for the planned platform data model.
 - Cloudflare KV cache namespace.
-- A deployed, read-only Cloudflare Workers API for public projects and creator profiles.
+- A deployed, read-only Cloudflare Workers API for public projects, creator profiles, approved reviews and approved community posts.
 - Browser-local drafts, profile editing, favorites, follows, collections and language preferences.
 - No fabricated public catalogue entries, ratings, download totals or creator profiles.
 
