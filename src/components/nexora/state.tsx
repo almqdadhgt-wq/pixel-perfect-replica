@@ -6,6 +6,7 @@ export type Draft = {
   title: string;
   description: string;
   type: string;
+  category: string;
   version: string;
   url: string;
   status: string;
