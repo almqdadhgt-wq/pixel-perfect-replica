@@ -153,6 +153,41 @@ describe("NEXORA public API Worker", () => {
     });
   });
 
+  it("requires a valid session before reading the current account", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/auth/me"),
+      env,
+    );
+    expect(response.status).toBe(401);
+  });
+
+  it("requires a valid session before submitting an arcade score", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/games/memory-match/scores", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ score: 500 }),
+      }),
+      env,
+    );
+    expect(response.status).toBe(401);
+  });
+
+  it("requires a valid session before inviting a group member", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/conversations/group-1/members", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username: "someone" }),
+      }),
+      env,
+    );
+    expect(response.status).toBe(401);
+  });
+
   it("requires a valid session before creating a group", async () => {
     const env = createEnv();
     const response = await worker.fetch(
