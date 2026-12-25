@@ -71,6 +71,7 @@ export function MessagesPage() {
   const [title, setTitle] = useState("");
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [inviteUsername, setInviteUsername] = useState("");
 
   useEffect(() => { setToken(sessionStorage.getItem("nexora_token") || ""); }, []);
 
@@ -130,6 +131,26 @@ export function MessagesPage() {
     } catch (error) { toast.error(error instanceof Error ? error.message : "Message could not be sent."); }
   }
 
+  async function inviteMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected || !inviteUsername.trim()) return;
+    try {
+      await request(`/api/conversations/${encodeURIComponent(selected)}/members`, token, "POST", { username: inviteUsername.trim().replace(/^@/, "") });
+      setInviteUsername("");
+      toast.success("Member added to the group.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not add member."); }
+  }
+
+  async function leaveConversation() {
+    if (!selected) return;
+    try {
+      await request(`/api/conversations/${encodeURIComponent(selected)}/leave`, token, "POST");
+      setSelected("");
+      await loadConversations();
+      toast.success("You left the conversation.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not leave conversation."); }
+  }
+
   if (!token) return <><PageTitle title="Messages" description="Private conversations and group chats."/><Empty title="Sign in to use messages" description="Create an account or sign in to open your private conversations."><Link to="/login" className="button">Sign in or create account</Link></Empty></>;
 
   const active = conversations.find((conversation) => conversation.id === selected);
@@ -153,6 +174,13 @@ export function MessagesPage() {
           </aside>
           <section className="messages-thread">
             <h2>{active ? (active.kind === "group" ? active.title : "Private conversation") : "Choose a conversation"}</h2>
+            {active?.kind === "group" && <div className="collection-actions">
+              {["owner", "admin"].includes(active.role) && <form className="message-composer" onSubmit={inviteMember}>
+                <input aria-label="Invite username" value={inviteUsername} onChange={(event) => setInviteUsername(event.target.value)} placeholder="Invite username" required />
+                <button className="button outline" type="submit">Add member</button>
+              </form>}
+              <button className="button outline small" type="button" onClick={() => void leaveConversation()}>Leave group</button>
+            </div>}
             <div className="message-history" aria-live="polite">
               {messages.length ? messages.map((message) => <article className="review-card" key={message.id}><b>{message.display_name} · @{message.username}</b><p>{message.body}</p><span className="tiny">{new Date(message.created_at + "Z").toLocaleString()}</span></article>) : <p className="tiny">Messages will appear here. This view refreshes automatically.</p>}
             </div>
