@@ -120,7 +120,7 @@ export default {
       const cacheKey =
         "catalog:" +
         new URLSearchParams({
-          q,
+          q: query,
           type: type || "",
           category,
           page: String(page),
