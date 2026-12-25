@@ -302,7 +302,7 @@ export default {
     }
 
     const reviewsMatch = url.pathname.match(
-      /^\\/api\\/projects\\/([a-z0-9][a-z0-9-]{0,79})\\/reviews$/i,
+      /^\/api\/projects\/([a-z0-9][a-z0-9-]{0,79})\/reviews$/i,
     );
 
     if (reviewsMatch) {
