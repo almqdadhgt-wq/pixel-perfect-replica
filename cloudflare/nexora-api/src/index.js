@@ -32,6 +32,40 @@ async function authenticatedUser(request, env) {
   ).bind(tokenHash).first();
 }
 
+
+function encodeBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function decodeBase64(value) {
+  const binary = atob(value);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, key, 256);
+  return encodeBase64(new Uint8Array(bits));
+}
+
+async function hashToken(token) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function issueSession(env, userId) {
+  const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = encodeBase64(tokenBytes).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const tokenHash = await hashToken(token);
+  const sessionId = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, datetime('now', '+30 days'))",
+  ).bind(sessionId, userId, tokenHash).run();
+  return token;
+}
+
 async function readJson(request) {
   try { return await request.json(); } catch { return null; }
 }
@@ -84,15 +118,16 @@ export default {
 
     const messagingRoute =
       url.pathname === "/api/conversations" ||
-      /^\/api\/conversations\/[a-zA-Z0-9_-]+(?:\/messages)?$/.test(url.pathname);
+      /^\\/api\\/conversations\\/[a-zA-Z0-9_-]+(?:\\/messages)?$/.test(url.pathname);
+    const authRoute = /^\\/api\\/auth\\/(register|login|logout|me)$/.test(url.pathname);
+    const gameScoreRoute = /^\\/api\\/games\\/[a-z0-9-]+\\/scores$/.test(url.pathname);
     const allowedMethod = request.method === "GET" || request.method === "POST";
-    if (!allowedMethod || (request.method === "POST" && !messagingRoute)) {
+    if (!allowedMethod || (request.method === "POST" && !messagingRoute && !authRoute && !gameScoreRoute)) {
       return fail("method_not_allowed", "This API route does not allow that method.", 405);
     }
 
     let currentUser = null;
-    if (messagingRoute) {
-      try { currentUser = await authenticatedUser(request, env); }
+    if (messagingRoute || url.pathname === "/api/auth/me" || url.pathname === "/api/auth/logout" || gameScoreRoute) {      try { currentUser = await authenticatedUser(request, env); }
       catch { return fail("auth_unavailable", "Authentication service is unavailable.", 503); }
       if (!currentUser) return fail("unauthorized", "Sign in is required for messaging.", 401);
     }
@@ -129,6 +164,90 @@ export default {
     }
 
  
+
+    if (url.pathname === "/api/auth/register" && request.method === "POST") {
+      const input = await readJson(request);
+      const username = String(input?.username || "").trim().toLowerCase();
+      const displayName = String(input?.displayName || username).trim();
+      const password = typeof input?.password === "string" ? input.password : "";
+      if (!/^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)) {
+        return fail("invalid_username", "Username must be 3 to 24 characters using letters, numbers, underscores or hyphens.", 400);
+      }
+      if (displayName.length < 2 || displayName.length > 60) return fail("invalid_display_name", "Display name must contain 2 to 60 characters.", 400);
+      if (password.length < 12 || password.length > 128) return fail("weak_password", "Password must contain 12 to 128 characters.", 400);
+      const existing = await env.DB.prepare("SELECT id FROM users WHERE username = ? LIMIT 1").bind(username).first();
+      if (existing) return fail("username_taken", "That username is already in use.", 409);
+      const userId = crypto.randomUUID();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const passwordHash = await hashPassword(password, salt);
+      try {
+        await env.DB.prepare(
+          "INSERT INTO users (id, username, display_name, password_hash, password_salt) VALUES (?, ?, ?, ?, ?)",
+        ).bind(userId, username, displayName, passwordHash, encodeBase64(salt)).run();
+      } catch {
+        return fail("account_create_failed", "Could not create the account. The username may already be taken.", 409);
+      }
+      const token = await issueSession(env, userId);
+      return json({ ok: true, data: { token, user: { id: userId, username, displayName } } }, 201);
+    }
+
+    if (url.pathname === "/api/auth/login" && request.method === "POST") {
+      const input = await readJson(request);
+      const username = String(input?.username || "").trim().toLowerCase();
+      const password = typeof input?.password === "string" ? input.password : "";
+      if (!username || !password || password.length > 128) return fail("invalid_credentials", "Username or password is incorrect.", 401);
+      const user = await env.DB.prepare(
+        "SELECT id, username, display_name, password_hash, password_salt FROM users WHERE username = ? AND status = 'active' LIMIT 1",
+      ).bind(username).first();
+      if (!user?.password_hash || !user?.password_salt) return fail("invalid_credentials", "Username or password is incorrect.", 401);
+      const candidate = await hashPassword(password, decodeBase64(user.password_salt));
+      const a = new TextEncoder().encode(candidate);
+      const b = new TextEncoder().encode(user.password_hash);
+      let difference = a.length ^ b.length;
+      for (let index = 0; index < Math.max(a.length, b.length); index++) difference |= (a[index] || 0) ^ (b[index] || 0);
+      if (difference !== 0) return fail("invalid_credentials", "Username or password is incorrect.", 401);
+      const token = await issueSession(env, user.id);
+      return json({ ok: true, data: { token, user: { id: user.id, username: user.username, displayName: user.display_name } } });
+    }
+
+    if (url.pathname === "/api/auth/me" && request.method === "GET") {
+      return json({ ok: true, data: { id: currentUser.id, username: currentUser.username, displayName: currentUser.display_name } });
+    }
+
+    if (url.pathname === "/api/auth/logout" && request.method === "POST") {
+      const token = (request.headers.get("authorization") || "").replace(/^Bearer\\s+/, "").trim();
+      if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await hashToken(token)).run();
+      return json({ ok: true, data: { signedOut: true } });
+    }
+
+    const leaderboardMatch = url.pathname.match(/^\\/api\\/games\\/([a-z0-9-]+)\\/leaderboard$/);
+    if (leaderboardMatch && request.method === "GET") {
+      const rows = await env.DB.prepare(
+        "SELECT s.score, s.mode, s.created_at, u.username, u.display_name FROM game_scores s JOIN users u ON u.id = s.user_id WHERE s.game_slug = ? AND u.status = 'active' ORDER BY s.score DESC, s.created_at ASC LIMIT 25",
+      ).bind(leaderboardMatch[1]).all();
+      return json({ ok: true, data: rows.results || [] });
+    }
+
+    if (gameScoreRoute && request.method === "POST") {
+      const gameSlug = url.pathname.split("/")[3];
+      const input = await readJson(request);
+      const score = Number(input?.score);
+      const mode = String(input?.mode || "classic").trim().slice(0, 32);
+      if (!Number.isSafeInteger(score) || score < 0 || score > 1000000000) return fail("invalid_score", "Score must be a non-negative whole number.", 400);
+      const recent = await env.DB.prepare(
+        "SELECT created_at FROM game_scores WHERE user_id = ? AND game_slug = ? ORDER BY created_at DESC LIMIT 1",
+      ).bind(currentUser.id, gameSlug).first();
+      if (recent) {
+        const age = Date.now() - new Date(recent.created_at.replace(" ", "T") + "Z").getTime();
+        if (Number.isFinite(age) && age < 5000) return fail("score_rate_limited", "Wait a few seconds before submitting another score.", 429);
+      }
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO game_scores (id, game_slug, user_id, score, mode) VALUES (?, ?, ?, ?, ?)",
+      ).bind(id, gameSlug, currentUser.id, score, mode || "classic").run();
+      return json({ ok: true, data: { id, gameSlug, score, mode } }, 201);
+    }
+
     if (url.pathname === "/api/conversations" && request.method === "GET") {
       const rows = await env.DB.prepare(
         "SELECT c.id, c.kind, c.title, c.updated_at, cm.role, " +
