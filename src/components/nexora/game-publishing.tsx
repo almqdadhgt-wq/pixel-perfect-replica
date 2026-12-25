@@ -4,7 +4,8 @@ import { Gamepad2, Globe2, Smartphone, Plus, ExternalLink, ShieldCheck, UploadCl
 import { toast } from "sonner";
 import { PageTitle, Empty } from "./layout";
 import { DetailPage } from "./marketplace";
-import { getPublicProjects, type Project } from "@/lib/nexora-api";
+import { getPublicProjects } from "@/lib/nexora-api";
+import type { Project } from "@/lib/catalog";
 import { NEXORA_API_URL } from "@/lib/nexora-api";
 
 type CreatorGame = {
