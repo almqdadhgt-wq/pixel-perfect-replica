@@ -13,6 +13,7 @@ function createEnv() {
         async first() {
           if (sql.includes("COUNT(*) AS total")) return { total: 0 };
           if (sql.includes("SELECT 1 AS ok")) return { ok: 1 };
+          if (sql.includes("SELECT id FROM projects")) return { id: "public-project" };
           return null;
         },
         async all() {
@@ -63,6 +64,41 @@ describe("NEXORA public API Worker", () => {
       pagination: { page: 1, limit: 24, total: 0, totalPages: 0 },
     });
     expect(env.statements.some((sql) => sql.includes("p.status = 'published'"))).toBe(true);
+  });
+
+
+  it("returns only visible community posts", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/community/posts"),
+      env,
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      ok: true,
+      data: [],
+      pagination: { page: 1, limit: 20 },
+    });
+    expect(env.statements.some((sql) => sql.includes("post.status = 'visible'"))).toBe(true);
+  });
+
+  it("returns public project reviews only after a project is published", async () => {
+    const env = createEnv();
+    const response = await worker.fetch(
+      new Request("https://nexora-api.test/api/projects/public-project/reviews"),
+      env,
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      ok: true,
+      data: [],
+      pagination: { page: 1, limit: 20 },
+    });
+    expect(env.statements.some((sql) => sql.includes("review.status = 'visible'"))).toBe(true);
   });
 
   it("rejects unsupported project types", async () => {
