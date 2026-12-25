@@ -32,4 +32,4 @@
 
 ## Current release boundary
 
-The public API, D1/KV foundation, username/password sessions, private/group messaging API and browser arcade MVP are implemented on the feature branch. Production activation still requires applying migration 0004, deploying the updated API Worker, configuring the application deployment and domain, account recovery/email verification, R2/file scanning, creator game-package isolation, and final security/acceptance review. The arcade leaderboard accepts player-submitted scores and is not anti-cheat verified.
+The public API, D1/KV foundation, username/password sessions, private/group messaging API and browser arcade MVP are implemented on the feature branch. The messaging and arcade schema migrations are applied to production D1, and the updated API Worker is deployed at 100%. Production activation still requires configuring the main application deployment and domain, account recovery/email verification, R2/file scanning, creator game-package isolation, real-time delivery and final security/acceptance review. The arcade leaderboard accepts player-submitted scores and is not anti-cheat verified.
