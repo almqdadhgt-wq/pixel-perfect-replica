@@ -1,11 +1,11 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
-import { Home, Compass, TrendingUp, Clock3, Gamepad2, Smartphone, Code2, Heart, Layers, Users, Download, History, LayoutDashboard, Settings, CircleHelp, Search, Bell, ChevronDown, Menu, PanelLeftClose, ArrowUpRight, Plus } from 'lucide-react';
+import { Home, Compass, TrendingUp, Clock3, Gamepad2, MessageCircle, Smartphone, Code2, Heart, Layers, Users, Download, History, LayoutDashboard, Settings, CircleHelp, Search, Bell, ChevronDown, Menu, PanelLeftClose, ArrowUpRight, Plus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { useDemo, useText } from './state';
 export function Brand(){return <span className="brand"><span className="brand-symbol">N</span><span>NEXORA<span className="brand-dot">.</span></span></span>;}
 const mainNav=[{label:'Home',to:'/',icon:Home},{label:'Discover',to:'/explore',icon:Compass},{label:'Trending',to:'/trending',icon:TrendingUp},{label:'Recently added',to:'/new',icon:Clock3}];
-const browseNav=[{label:'Games',to:'/games',icon:Gamepad2},{label:'Applications',to:'/apps',icon:Smartphone},{label:'Projects',to:'/projects',icon:Code2},{label:'Developers',to:'/developers',icon:Users},{label:'Community',to:'/community',icon:Layers}];
+const browseNav=[{label:'Games',to:'/games',icon:Gamepad2},{label:'Arcade',to:'/arcade',icon:Gamepad2},{label:'Messages',to:'/messages',icon:MessageCircle},{label:'Applications',to:'/apps',icon:Smartphone},{label:'Projects',to:'/projects',icon:Code2},{label:'Developers',to:'/developers',icon:Users},{label:'Community',to:'/community',icon:Layers}];
 const libraryNav=[{label:'Favorites',to:'/favorites',icon:Heart},{label:'Collections',to:'/collections',icon:Layers},{label:'Following',to:'/following',icon:Users},{label:'Downloads',to:'/downloads',icon:Download},{label:'History',to:'/history',icon:History}];
 export function Layout({children}:{children:ReactNode}){
  const [mobile,setMobile]=useState(false),[collapsed,setCollapsed]=useState(false),[ready,setReady]=useState(false),[q,setQ]=useState('');const {pathname}=useLocation();const navigate=useNavigate();const state=useDemo();const ar=state.lang==='ar';const t=useText();
