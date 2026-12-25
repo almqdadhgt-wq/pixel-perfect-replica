@@ -16,10 +16,11 @@ type CreatorGame = {
 };
 
 async function api<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(NEXORA_API_URL + path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init?.headers },
-  });
+  const headers = new Headers(init?.headers);
+  headers.set("Accept", "application/json");
+  if (init?.body) headers.set("Content-Type", "application/json");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(NEXORA_API_URL + path, { ...init, headers, credentials: "omit" });
   const result = await response.json();
   if (!response.ok || !result.ok) throw new Error(result.error?.message || "Request failed.");
   return result.data as T;
@@ -47,7 +48,7 @@ export function GamesHubPage() {
         <div className="project-card-art">{game.icon_url ? <img src={game.icon_url} alt="" loading="lazy"/> : <Gamepad2 size={42}/>}</div>
         <div className="project-card-content"><div className="collection-actions"><span className="tiny">{game.category}</span><span className="tiny">v{game.version}</span></div><h3>{game.title}</h3><p>{game.description}</p><div className="tag-list">{(game.platform === "both" ? ["Browser","Android"] : [game.platform === "web" ? "Browser" : "Android"]).map(x=><span key={x}>{x}</span>)}</div><div className="collection-actions"><span className="tiny">by @{game.username || "creator"}</span><Link className="button small" to="/games/$slug" params={{slug:game.slug}}>Open game</Link></div></div>
       </article>)}</div> : <Empty title="No creator games published yet" description="Be the first to publish a browser game or an Android release on NEXORA."><Link className="button" to="/submit-game">Submit the first game</Link></Empty>}
-    {legacyGames.length > 0 && <section><h2 className="subheading">Other published NEXORA games</h2><div className="project-grid catalog-grid">{legacyGames.map(project => <article className="platform-panel" key={project.id}><h3>{project.title}</h3><p>{project.description}</p><Link className="button outline small" to="/games/$slug" params={{slug:project.slug}}>Open project page</Link></article>)}</div></section>}
+    {legacyGames.length > 0 && <section><h2 className="subheading">Other published NEXORA games</h2><div className="project-grid catalog-grid">{legacyGames.map(project => <article className="platform-panel" key={project.id}><h3>{project.title}</h3><p>{project.description}</p><Link className="button outline small" to="/games/$slug" params={{slug:project.slug || project.id}}>Open project page</Link></article>)}</div></section>}
     <div className="demo-notice"><ShieldCheck size={16}/> Browser games run in a restricted iframe. Android APKs are downloaded from HTTPS links; NEXORA does not install or execute APK files.</div>
   </>;
 }
