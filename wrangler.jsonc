@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nexora-platform",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./.output/public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexora-production",
+      "database_id": "7016ad02-da04-4927-8c0e-773902ff44e9",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "5674cabb415343d4884f06da2ec4298a"
+    }
+  ]
+}

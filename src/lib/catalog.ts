@@ -3,16 +3,16 @@ import racing from '@/assets/racing.asset.json';
 import fantasy from '@/assets/fantasy.asset.json';
 import pixel from '@/assets/pixel.asset.json';
 export const art = { hero: hero.url, racing: racing.url, fantasy: fantasy.url, pixel: pixel.url };
-export type Project = { id: string; title: string; developer: string; type: 'game' | 'app' | 'project'; category: string; image: string; rating: number; downloads: number; tags: string[]; description: string; date: string; color: string };
+export type Project = { id: string; slug?: string; title: string; developer: string; developerUsername?: string; type: 'game' | 'app' | 'project'; category: string; image: string; rating: number | null; downloads: number | null; tags: string[]; description: string; date: string; color: string };
 // Public catalogs stay empty until verified, real listings are connected.
 export const projects: Project[] = [];
 export type Developer = { name:string; username:string; initials:string; color:string; bio:string; followers:string; projects:number };
 export const developers: Developer[] = [];
 export function filterProjects(items: Project[], query = '', category = 'All', type = 'all', sort = 'popular') {
  const q = query.trim().toLowerCase();
- return items.filter(p => (!q || `${p.title} ${p.developer} ${p.tags.join(' ')} ${p.description}`.toLowerCase().includes(q)) && (category === 'All' || p.category === category || p.tags.includes(category)) && (type === 'all' || p.type === type)).sort((a,b) => sort === 'newest' ? b.date.localeCompare(a.date) : sort === 'rating' ? b.rating-a.rating : b.downloads-a.downloads);
+ return items.filter(p => (!q || `${p.title} ${p.developer} ${p.tags.join(' ')} ${p.description}`.toLowerCase().includes(q)) && (category === 'All' || p.category === category || p.tags.includes(category)) && (type === 'all' || p.type === type)).sort((a,b) => sort === 'newest' ? b.date.localeCompare(a.date) : sort === 'rating' ? (b.rating ?? -1)-(a.rating ?? -1) : (b.downloads ?? -1)-(a.downloads ?? -1));
 }
-export function formatCount(value: number) { return value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value); }
+export function formatCount(value: number | null | undefined) { if (value == null) return '—'; return value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value); }
 export function validatePublish(name: string, description: string, version: string, url: string) {
  if (name.trim().length < 3) return 'Project name must be at least 3 characters.';
  if (description.trim().length < 20) return 'Description must be at least 20 characters.';
