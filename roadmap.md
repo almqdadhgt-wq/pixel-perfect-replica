@@ -9,18 +9,22 @@
 - [x] Deploy the read-only public API Worker with health, project and creator endpoints.
 - [x] Connect the home page, public catalogue, project details, creator directory and public-library views to the Cloudflare API.
 - [x] Add browser-local persistence for drafts, profile editor, favorites, follows, collections, reviews and language preferences, with clear local-only status.
+- [x] Add username/password account registration and sign-in with PBKDF2 password hashing, hashed random session tokens, 30-day sessions and database-backed attempt limits.
+- [x] Add authenticated private conversations, group creation, member invitations, group leave/owner handoff, and persistent message history.
+- [x] Add a playable Memory Match arcade game and a community-submitted leaderboard with authenticated score submissions.
+- [x] Add API tests for authentication boundaries on private conversations, group invitations, account identity and arcade score submission.
 - [x] Implement local draft creation/deletion and project/profile validation without pretending drafts have been published.
 - [x] Add API unit tests and CI checks for tests, production build, Wrangler dry-run and deployed API health.
 - [x] Keep all work on a feature branch; preserve the Lovable-connected main branch history.
 
 ## Remaining before full production launch
 
-- [ ] Configure a real account/authentication provider and verified sessions.
+- [ ] Add account recovery and email verification; current account sign-up uses username/password and does not verify email addresses.
 - [ ] Add server-side authorization, owner/moderator/admin policy, rate limiting, CSRF protection and audit logging.
 - [ ] Enable R2 only after reviewing pricing and selecting a storage budget; create bucket and safe upload path.
-- [ ] Add file validation, malware scanning, moderation and isolated game execution/download delivery.
+- [ ] Add file validation, malware scanning, moderation and isolated game execution/download delivery; creator-submitted game packages are not executable yet.
 - [ ] Move drafts, profiles, favorites, follows, collections, reviews, reports and notifications from local-only state into authenticated D1 APIs.
-- [ ] Implement real community posts, messaging, notifications, moderation and reporting workflows.
+- [ ] Add group member removal/admin controls, real-time WebSocket delivery, read receipts, online presence, notifications, community posting and moderation workflows.
 - [ ] Configure production domain, DNS, monitoring, backups, support contact and legal operator details.
 - [ ] Deploy the main TanStack/Nitro app Worker after Wrangler validation and add a live app smoke test.
 - [ ] Complete responsive visual QA, accessibility, security/dependency audit and production acceptance review.
@@ -28,4 +32,4 @@
 
 ## Current release boundary
 
-The public API and Cloudflare data foundation are active. The full marketplace is **not production-complete**: authenticated writes, accounts, uploads, R2, public community and the main application deployment remain outstanding. The interface does not advertise these unavailable features as live services.
+The public API, D1/KV foundation, username/password sessions, private/group messaging API and browser arcade MVP are implemented on the feature branch. Production activation still requires applying migration 0004, deploying the updated API Worker, configuring the application deployment and domain, account recovery/email verification, R2/file scanning, creator game-package isolation, and final security/acceptance review. The arcade leaderboard accepts player-submitted scores and is not anti-cheat verified.
