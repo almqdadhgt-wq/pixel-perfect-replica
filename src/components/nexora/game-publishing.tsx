@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { Gamepad2, Globe2, Smartphone, Plus, ExternalLink, ShieldCheck, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { PageTitle, Empty } from "./layout";
+import { DetailPage } from "./marketplace";
+import { getPublicProjects, type Project } from "@/lib/nexora-api";
 import { NEXORA_API_URL } from "@/lib/nexora-api";
 
 type CreatorGame = {
@@ -24,11 +26,12 @@ async function api<T>(path: string, token?: string, init?: RequestInit): Promise
 
 export function GamesHubPage() {
   const [games, setGames] = useState<CreatorGame[]>([]);
+  const [legacyGames, setLegacyGames] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
-    api<CreatorGame[]>("/api/games/catalog").then((items) => { if (active) setGames(items); })
-      .catch(() => { if (active) toast.error("Could not load creator games."); })
+    Promise.all([api<CreatorGame[]>("/api/games/catalog"), getPublicProjects({ type: "game", limit: 50 })]).then(([items, projects]) => { if (active) { setGames(items); setLegacyGames(projects); } })
+      .catch(() => { if (active) toast.error("Could not load all game listings."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -91,7 +94,7 @@ export function CreatorGamePage({slug}:{slug:string}) {
   const [game,setGame]=useState<CreatorGame|null>(null); const [loading,setLoading]=useState(true);
   useEffect(()=>{let active=true;api<CreatorGame>("/api/games/catalog/"+encodeURIComponent(slug)).then(item=>{if(active)setGame(item);}).catch(()=>{if(active)setGame(null);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[slug]);
   if(loading)return <Empty title="Loading game" description="Loading its public release information."/>
-  if(!game)return <Empty title="Game unavailable" description="This game is not published or its listing was removed."><Link to="/games" className="button">Back to games</Link></Empty>;
+  if(!game)return <DetailPage slug={slug}/>;
   return <>
     <PageTitle title={game.title} description={game.description} action={<Link to="/games" className="button outline">All games</Link>}/>
     <div className="platform-panel">
