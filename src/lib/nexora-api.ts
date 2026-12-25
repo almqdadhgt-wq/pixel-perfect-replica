@@ -107,7 +107,7 @@ export async function getPublicDeveloper(username: string): Promise<{
   developer: Developer;
   projects: Project[];
 }> {
-  const item = await apiGet<ApiDeveloper & { projects: ApiProject[] }>(
+  const item = await apiGet<Omit<ApiDeveloper, "projects"> & { projects: ApiProject[] }>(
     `/api/developers/${encodeURIComponent(username)}`,
   );
   return {
