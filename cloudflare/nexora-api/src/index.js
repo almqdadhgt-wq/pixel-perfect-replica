@@ -89,9 +89,7 @@ export default {
       }
 
       try {
-        await env.CACHE.put("health:last-check", new Date().toISOString(), {
-          expirationTtl: 60,
-        });
+        await env.CACHE.get("health:last-check");
         services.cache = "ok";
       } catch {
         services.cache = "unavailable";
