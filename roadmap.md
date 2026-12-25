@@ -1,6 +1,6 @@
 # NEXORA
-- [ ] Build shared design, responsive navigation, home, discovery and detail screens.
-- [ ] Build demo profiles, library, publishing studio, community, account and administration screens.
-- [ ] Prepare Cloudflare schema, configuration, API contracts and deployment documentation.
-- [ ] Verify navigation, core interactions, desktop/mobile appearance and typecheck.
-- [ ] Connect production Cloudflare authentication, D1, R2, KV and isolated game hosting — awaits Cloudflare resources and credentials.
+- [ ] Remove fictional catalog, creators, collections and inflated homepage claims.
+- [ ] Refine Arabic-first desktop/mobile interface with restrained non-neon colors.
+- [ ] Complete studio, session profile, settings, community and information routes; show honest service limitations.
+- [ ] Verify empty catalog, draft validation and management, profile editing, routes, desktop/mobile appearance and typecheck.
+- [ ] Activate production accounts, publishing, file storage and community — awaits owner's infrastructure choice and Cloudflare resources if retained.
