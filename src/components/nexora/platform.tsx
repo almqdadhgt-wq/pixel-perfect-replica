@@ -17,8 +17,8 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
   login: {
     ar: "تسجيل الدخول",
     en: "Sign in",
-    description: "خدمة الحسابات غير متصلة بعد. يمكنك تصفح المنصة دون حساب، ولا تُرسل أي كلمة مرور هنا.",
-    english: "Account services are not connected. Explore without an account; no password form is provided.",
+    description: "يمكنك إنشاء حساب أو تسجيل الدخول من صفحة الحسابات. استخدم كلمة مرور فريدة ولا تشاركها مع أحد.",
+    english: "Create an account or sign in to use messaging. Use a unique password and never share it.",
   },
   notifications: {
     ar: "الإشعارات",
@@ -30,7 +30,7 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
     ar: "الرسائل",
     en: "Messages",
     description: "أُضيف محرك المحادثات والمجموعات إلى API مع حفظ الرسائل والتحقق من عضوية المحادثة. واجهة تسجيل الدخول وإصدار الجلسات لم تكتمل بعد، لذلك لم نفتح المراسلة للمستخدمين.",
-    english: "The API now has private conversations and group messaging with persistent messages and membership checks. The sign-in and session-issuance flow is not finished, so messaging is not open to users yet.",
+    english: "Account registration, sign-in, private conversations and group messaging are active through the Cloudflare API. Live WebSocket delivery, read receipts and full group moderation are still pending.",
   },
   help: {
     ar: "المساعدة",
@@ -339,7 +339,7 @@ export function PlatformPage({ kind }: { kind: string }) {
           <ul>
             <li>{ar ? "مصادقة المستخدمين وربط المسودات بقاعدة البيانات." : "User authentication and syncing drafts to the database."}</li>
             <li>{ar ? "تفعيل R2 ورفع الملفات وفحصها قبل التوزيع." : "Enable R2 and implement file uploads and scanning before distribution."}</li>
-            <li>{ar ? "تسجيل الدخول وإصدار الجلسات، ثم ربط واجهة الرسائل والمجموعات." : "Sign-in and session issuance, then connect the messaging and groups interface."}</li>
+            <li>{ar ? "إيصالات القراءة والتحديث الفوري وإدارة أعضاء المجموعات بشكل كامل." : "Account sign-in and private/group messaging are active. Real-time delivery, read receipts and full group administration remain pending."}</li>
             <li>{ar ? "إدارة أعضاء المجموعات، إيصالات القراءة والإشعارات الفورية." : "Group member management, read receipts and real-time notifications."}</li>
             <li>{ar ? "إعداد بيانات جهة التشغيل وسياسات الخصوصية والشروط." : "Supply operator details and finalize privacy and terms policies."}</li>
           </ul>
