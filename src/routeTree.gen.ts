@@ -11,14 +11,28 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CollectionsRouteImport } from './routes/collections'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DocumentationRouteImport } from './routes/documentation'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as FollowingRouteImport } from './routes/following'
+import { Route as GuidelinesRouteImport } from './routes/guidelines'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NewRouteImport } from './routes/new'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as PublishRouteImport } from './routes/publish'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrendingRouteImport } from './routes/trending'
 import { Route as AppsIndexRouteImport } from './routes/apps.index'
 import { Route as AppsSlugRouteImport } from './routes/apps.$slug'
@@ -38,6 +52,26 @@ const IndexRoute = IndexRouteImport.update({
 const CollectionsRoute = CollectionsRouteImport.update({
   id: '/collections',
   path: '/collections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentationRoute = DocumentationRouteImport.update({
+  id: '/documentation',
+  path: '/documentation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadsRoute = DownloadsRouteImport.update({
@@ -60,6 +94,16 @@ const FollowingRoute = FollowingRouteImport.update({
   path: '/following',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidelinesRoute = GuidelinesRouteImport.update({
+  id: '/guidelines',
+  path: '/guidelines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -70,14 +114,54 @@ const LibraryRoute = LibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewRoute = NewRouteImport.update({
   id: '/new',
   path: '/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublishRoute = PublishRouteImport.update({
+  id: '/publish',
+  path: '/publish',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrendingRoute = TrendingRouteImport.update({
@@ -134,14 +218,28 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/collections': typeof CollectionsRoute
+  '/community': typeof CommunityRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/documentation': typeof DocumentationRoute
   '/downloads': typeof DownloadsRoute
   '/explore': typeof ExploreRoute
   '/favorites': typeof FavoritesRoute
   '/following': typeof FollowingRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/help': typeof HelpRoute
   '/history': typeof HistoryRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
   '/new': typeof NewRoute
+  '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
+  '/profile': typeof ProfileRoute
+  '/publish': typeof PublishRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/trending': typeof TrendingRoute
   '/apps/$slug': typeof AppsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -156,14 +254,28 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/collections': typeof CollectionsRoute
+  '/community': typeof CommunityRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/documentation': typeof DocumentationRoute
   '/downloads': typeof DownloadsRoute
   '/explore': typeof ExploreRoute
   '/favorites': typeof FavoritesRoute
   '/following': typeof FollowingRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/help': typeof HelpRoute
   '/history': typeof HistoryRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
   '/new': typeof NewRoute
+  '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
+  '/profile': typeof ProfileRoute
+  '/publish': typeof PublishRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/trending': typeof TrendingRoute
   '/apps/$slug': typeof AppsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -179,14 +291,28 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/collections': typeof CollectionsRoute
+  '/community': typeof CommunityRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/documentation': typeof DocumentationRoute
   '/downloads': typeof DownloadsRoute
   '/explore': typeof ExploreRoute
   '/favorites': typeof FavoritesRoute
   '/following': typeof FollowingRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/help': typeof HelpRoute
   '/history': typeof HistoryRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
   '/new': typeof NewRoute
+  '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
+  '/profile': typeof ProfileRoute
+  '/publish': typeof PublishRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/trending': typeof TrendingRoute
   '/apps/$slug': typeof AppsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -203,14 +329,28 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/collections'
+    | '/community'
+    | '/contact'
+    | '/dashboard'
+    | '/documentation'
     | '/downloads'
     | '/explore'
     | '/favorites'
     | '/following'
+    | '/guidelines'
+    | '/help'
     | '/history'
     | '/library'
+    | '/login'
+    | '/messages'
     | '/new'
+    | '/notifications'
+    | '/privacy'
+    | '/profile'
+    | '/publish'
     | '/search'
+    | '/settings'
+    | '/terms'
     | '/trending'
     | '/apps/$slug'
     | '/categories/$slug'
@@ -225,14 +365,28 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/collections'
+    | '/community'
+    | '/contact'
+    | '/dashboard'
+    | '/documentation'
     | '/downloads'
     | '/explore'
     | '/favorites'
     | '/following'
+    | '/guidelines'
+    | '/help'
     | '/history'
     | '/library'
+    | '/login'
+    | '/messages'
     | '/new'
+    | '/notifications'
+    | '/privacy'
+    | '/profile'
+    | '/publish'
     | '/search'
+    | '/settings'
+    | '/terms'
     | '/trending'
     | '/apps/$slug'
     | '/categories/$slug'
@@ -247,14 +401,28 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/collections'
+    | '/community'
+    | '/contact'
+    | '/dashboard'
+    | '/documentation'
     | '/downloads'
     | '/explore'
     | '/favorites'
     | '/following'
+    | '/guidelines'
+    | '/help'
     | '/history'
     | '/library'
+    | '/login'
+    | '/messages'
     | '/new'
+    | '/notifications'
+    | '/privacy'
+    | '/profile'
+    | '/publish'
     | '/search'
+    | '/settings'
+    | '/terms'
     | '/trending'
     | '/apps/$slug'
     | '/categories/$slug'
@@ -270,14 +438,28 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CollectionsRoute: typeof CollectionsRoute
+  CommunityRoute: typeof CommunityRoute
+  ContactRoute: typeof ContactRoute
+  DashboardRoute: typeof DashboardRoute
+  DocumentationRoute: typeof DocumentationRoute
   DownloadsRoute: typeof DownloadsRoute
   ExploreRoute: typeof ExploreRoute
   FavoritesRoute: typeof FavoritesRoute
   FollowingRoute: typeof FollowingRoute
+  GuidelinesRoute: typeof GuidelinesRoute
+  HelpRoute: typeof HelpRoute
   HistoryRoute: typeof HistoryRoute
   LibraryRoute: typeof LibraryRoute
+  LoginRoute: typeof LoginRoute
+  MessagesRoute: typeof MessagesRoute
   NewRoute: typeof NewRoute
+  NotificationsRoute: typeof NotificationsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ProfileRoute: typeof ProfileRoute
+  PublishRoute: typeof PublishRoute
   SearchRoute: typeof SearchRoute
+  SettingsRoute: typeof SettingsRoute
+  TermsRoute: typeof TermsRoute
   TrendingRoute: typeof TrendingRoute
   AppsSlugRoute: typeof AppsSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -304,6 +486,34 @@ declare module '@tanstack/react-router' {
       path: '/collections'
       fullPath: '/collections'
       preLoaderRoute: typeof CollectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documentation': {
+      id: '/documentation'
+      path: '/documentation'
+      fullPath: '/documentation'
+      preLoaderRoute: typeof DocumentationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/downloads': {
@@ -334,6 +544,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FollowingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guidelines': {
+      id: '/guidelines'
+      path: '/guidelines'
+      fullPath: '/guidelines'
+      preLoaderRoute: typeof GuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/history': {
       id: '/history'
       path: '/history'
@@ -348,6 +572,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/new': {
       id: '/new'
       path: '/new'
@@ -355,11 +593,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publish': {
+      id: '/publish'
+      path: '/publish'
+      fullPath: '/publish'
+      preLoaderRoute: typeof PublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trending': {
@@ -438,14 +718,28 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CollectionsRoute: CollectionsRoute,
+  CommunityRoute: CommunityRoute,
+  ContactRoute: ContactRoute,
+  DashboardRoute: DashboardRoute,
+  DocumentationRoute: DocumentationRoute,
   DownloadsRoute: DownloadsRoute,
   ExploreRoute: ExploreRoute,
   FavoritesRoute: FavoritesRoute,
   FollowingRoute: FollowingRoute,
+  GuidelinesRoute: GuidelinesRoute,
+  HelpRoute: HelpRoute,
   HistoryRoute: HistoryRoute,
   LibraryRoute: LibraryRoute,
+  LoginRoute: LoginRoute,
+  MessagesRoute: MessagesRoute,
   NewRoute: NewRoute,
+  NotificationsRoute: NotificationsRoute,
+  PrivacyRoute: PrivacyRoute,
+  ProfileRoute: ProfileRoute,
+  PublishRoute: PublishRoute,
   SearchRoute: SearchRoute,
+  SettingsRoute: SettingsRoute,
+  TermsRoute: TermsRoute,
   TrendingRoute: TrendingRoute,
   AppsSlugRoute: AppsSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
