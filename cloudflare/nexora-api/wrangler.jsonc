@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "nexora-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexora-production",
+      "database_id": "7016ad02-da04-4927-8c0e-773902ff44e9"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "5674cabb415343d4884f06da2ec4298a"
+    }
+  ]
+}
