@@ -133,16 +133,17 @@ export default {
 
     const messagingRoute =
       url.pathname === "/api/conversations" ||
-      /^\\/api\\/conversations\\/[a-zA-Z0-9_-]+(?:\\/messages|\\/members|\\/leave)?$/.test(url.pathname);
-    const authRoute = /^\\/api\\/auth\\/(register|login|logout|me)$/.test(url.pathname);
-    const gameScoreRoute = /^\\/api\\/games\\/[a-z0-9-]+\\/scores$/.test(url.pathname);
+      /^\/api\/conversations\/[a-zA-Z0-9_-]+(?:\/messages|\/members|\/leave)?$/.test(url.pathname);
+    const authRoute = /^\/api\/auth\/(register|login|logout|me)$/.test(url.pathname);
+    const gameScoreRoute = /^\/api\/games\/[a-z0-9-]+\/scores$/.test(url.pathname);
     const allowedMethod = request.method === "GET" || request.method === "POST";
     if (!allowedMethod || (request.method === "POST" && !messagingRoute && !authRoute && !gameScoreRoute)) {
       return fail("method_not_allowed", "This API route does not allow that method.", 405);
     }
 
     let currentUser = null;
-    if (messagingRoute || url.pathname === "/api/auth/me" || url.pathname === "/api/auth/logout" || gameScoreRoute) {      try { currentUser = await authenticatedUser(request, env); }
+    if (messagingRoute || url.pathname === "/api/auth/me" || url.pathname === "/api/auth/logout" || gameScoreRoute) {
+      try { currentUser = await authenticatedUser(request, env); }
       catch { return fail("auth_unavailable", "Authentication service is unavailable.", 503); }
       if (!currentUser) return fail("unauthorized", "Sign in is required for messaging.", 401);
     }
@@ -232,12 +233,12 @@ export default {
     }
 
     if (url.pathname === "/api/auth/logout" && request.method === "POST") {
-      const token = (request.headers.get("authorization") || "").replace(/^Bearer\\s+/, "").trim();
+      const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/, "").trim();
       if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await hashToken(token)).run();
       return json({ ok: true, data: { signedOut: true } });
     }
 
-    const leaderboardMatch = url.pathname.match(/^\\/api\\/games\\/([a-z0-9-]+)\\/leaderboard$/);
+    const leaderboardMatch = url.pathname.match(/^\/api\/games\/([a-z0-9-]+)\/leaderboard$/);
     if (leaderboardMatch && request.method === "GET") {
       const rows = await env.DB.prepare(
         "SELECT s.score, s.mode, s.created_at, u.username, u.display_name FROM game_scores s JOIN users u ON u.id = s.user_id WHERE s.game_slug = ? AND u.status = 'active' ORDER BY s.score DESC, s.created_at ASC LIMIT 25",
