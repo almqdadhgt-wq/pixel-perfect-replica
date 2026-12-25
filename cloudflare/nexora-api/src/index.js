@@ -118,7 +118,7 @@ export default {
 
     const messagingRoute =
       url.pathname === "/api/conversations" ||
-      /^\\/api\\/conversations\\/[a-zA-Z0-9_-]+(?:\\/messages)?$/.test(url.pathname);
+      /^\\/api\\/conversations\\/[a-zA-Z0-9_-]+(?:\\/messages|\\/members|\\/leave)?$/.test(url.pathname);
     const authRoute = /^\\/api\\/auth\\/(register|login|logout|me)$/.test(url.pathname);
     const gameScoreRoute = /^\\/api\\/games\\/[a-z0-9-]+\\/scores$/.test(url.pathname);
     const allowedMethod = request.method === "GET" || request.method === "POST";
@@ -344,6 +344,52 @@ export default {
         env.DB.prepare("UPDATE conversations SET updated_at = datetime('now') WHERE id = ?").bind(conversationId),
       ]);
       return json({ ok: true, data: { id, conversationId, body, sender: currentUser.username } }, 201);
+    }
+
+
+    const membersRouteMatch = url.pathname.match(/^\/api\/conversations\/([a-zA-Z0-9_-]+)\/members$/);
+    if (membersRouteMatch && request.method === "POST") {
+      const conversationId = membersRouteMatch[1];
+      const owner = await env.DB.prepare(
+        "SELECT c.kind, cm.role FROM conversations c JOIN conversation_members cm ON cm.conversation_id = c.id WHERE c.id = ? AND cm.user_id = ? LIMIT 1",
+      ).bind(conversationId, currentUser.id).first();
+      if (!owner || owner.kind !== "group") return fail("not_found", "Group not found.", 404);
+      if (!["owner", "admin"].includes(owner.role)) return fail("forbidden", "Only group owners and admins can invite members.", 403);
+      const input = await readJson(request);
+      const username = String(input?.username || "").trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)) return fail("invalid_username", "Provide a valid username.", 400);
+      const user = await env.DB.prepare("SELECT id FROM users WHERE username = ? AND status = 'active' LIMIT 1").bind(username).first();
+      if (!user) return fail("member_not_found", "User not found.", 404);
+      try {
+        await env.DB.prepare(
+          "INSERT INTO conversation_members (conversation_id, user_id, role) VALUES (?, ?, 'member')",
+        ).bind(conversationId, user.id).run();
+      } catch {
+        return fail("already_member", "That user is already in the group.", 409);
+      }
+      return json({ ok: true, data: { username, added: true } }, 201);
+    }
+
+    const leaveRouteMatch = url.pathname.match(/^\/api\/conversations\/([a-zA-Z0-9_-]+)\/leave$/);
+    if (leaveRouteMatch && request.method === "POST") {
+      const conversationId = leaveRouteMatch[1];
+      const membership = await env.DB.prepare(
+        "SELECT role FROM conversation_members WHERE conversation_id = ? AND user_id = ? LIMIT 1",
+      ).bind(conversationId, currentUser.id).first();
+      if (!membership) return fail("not_found", "Conversation not found.", 404);
+      const remaining = await env.DB.prepare(
+        "SELECT user_id FROM conversation_members WHERE conversation_id = ? AND user_id <> ? ORDER BY joined_at ASC LIMIT 1",
+      ).bind(conversationId, currentUser.id).first();
+      if (membership.role === "owner" && remaining) {
+        await env.DB.prepare(
+          "UPDATE conversation_members SET role = 'owner' WHERE conversation_id = ? AND user_id = ?",
+        ).bind(conversationId, remaining.user_id).run();
+      }
+      await env.DB.prepare(
+        "DELETE FROM conversation_members WHERE conversation_id = ? AND user_id = ?",
+      ).bind(conversationId, currentUser.id).run();
+      if (!remaining) await env.DB.prepare("DELETE FROM conversations WHERE id = ?").bind(conversationId).run();
+      return json({ ok: true, data: { left: true } });
     }
 
     const conversationMatch = url.pathname.match(/^\/api\/conversations\/([a-zA-Z0-9_-]+)$/);
