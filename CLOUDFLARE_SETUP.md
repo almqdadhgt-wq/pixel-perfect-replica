@@ -33,7 +33,7 @@ Only public read endpoints are enabled. All non-GET requests are rejected until 
 
 ## Frontend integration
 
-The frontend uses `src/lib/nexora-api.ts` to read the public catalogue and creators. The home page, catalogue, project detail, creator directory and favorites/following library load public data from Cloudflare.
+The frontend uses `src/lib/nexora-api.ts` to read the public catalogue, creators, approved community posts and approved project reviews. The home page, catalogue, project detail, creator directory, community feed, reviews and favorites/following library load public data from Cloudflare.
 
 The developer studio can currently create and delete local drafts. Profile editing, favorites, follows, collections, reviews and language preferences are stored in the current browser's local storage. These are local preview features, not authenticated cloud accounts, and do not sync between devices.
 
