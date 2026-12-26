@@ -40,6 +40,17 @@ import { ProjectCard, DeveloperCard, AppIcon } from "./cards";
 import { PageTitle, DemoNotice, Empty } from "./layout";
 import { useDemo } from "./state";
 
+function detailTabLabel(value: string, ar: boolean) {
+  if (!ar) return value;
+  const labels: Record<string, string> = {
+    Overview: "نظرة عامة",
+    Gallery: "المعرض",
+    Reviews: "التقييمات",
+    Changelog: "سجل الإصدارات",
+  };
+  return labels[value] ?? value;
+}
+
 function categoryText(value: string, ar: boolean) {
   if (!ar) return value;
   const labels: Record<string, string> = {
@@ -518,7 +529,7 @@ export function DetailPage({ slug }: { slug: string }) {
       </div>
       <div className="detail-cover">
         {project.image ? (
-          <img src={project.image} alt={`${project.title} cover`} />
+          <img src={project.image} alt={ar ? `غلاف ${project.title}` : `${project.title} cover`} />
         ) : (
           <AppIcon project={project} />
         )}
@@ -584,7 +595,7 @@ export function DetailPage({ slug }: { slug: string }) {
       <div className="filter-tabs detail-tabs">
         {["Overview", "Gallery", "Reviews", "Changelog"].map((v) => (
           <button className={tab === v ? "active" : ""} key={v} onClick={() => setTab(v)}>
-            {ar ? ({ Overview: "نظرة عامة", Gallery: "المعرض", Reviews: "التقييمات", Changelog: "سجل الإصدارات" }[v] ?? v) : v}
+            {detailTabLabel(v, ar)}
             {v === "Reviews" && <span>{reviews.length + publicReviews.length}</span>}
           </button>
         ))}
@@ -596,9 +607,9 @@ export function DetailPage({ slug }: { slug: string }) {
               <h2>{ar ? (project.type === "game" ? "عن هذه اللعبة" : project.type === "app" ? "عن هذا التطبيق" : "عن هذا المشروع") : `About this ${project.type}`}</h2>
               <p>{project.description}</p>
               <p>
-                Published by {project.developer}. This page reflects the creator's public project
-                information. A hosted download or playable package is shown only after a verified
-                release is attached.
+                {ar
+                  ? `نشره ${project.developer}. تعرض هذه الصفحة معلومات المشروع العامة التي وفرها صاحبه. لا يظهر ملف تشغيل أو تنزيل مستضاف إلا بعد إرفاق إصدار موثّق.`
+                  : `Published by ${project.developer}. This page reflects the creator's public project information. A hosted download or playable package is shown only after a verified release is attached.`}
               </p>
               <h3>{ar ? "وسوم المشروع" : "Project tags"}</h3>
               <div className="tag-list">
@@ -618,7 +629,7 @@ export function DetailPage({ slug }: { slug: string }) {
               </p>
               {project.image ? (
                 <button className="gallery-image" onClick={() => setModal("image")}>
-                  <img src={project.image} alt={`${project.title} concept artwork`} />
+                  <img src={project.image} alt={ar ? `صورة مرفقة لـ ${project.title}` : `${project.title} concept artwork`} />
                   <span>
                     <Image size={15} /> {ar ? "عرض الصورة كاملة" : "View full image"}
                   </span>
