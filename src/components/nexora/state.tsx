@@ -43,8 +43,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [demo, setDemo] = useState(false);
   const [lang, setLangState] = useState("ar");
   useEffect(() => {
-    const value = localStorage.getItem("nexora-language");
-    if (value === "ar" || value === "en") setLangState(value);
+    try {
+      const value = localStorage.getItem("nexora-language");
+      if (value === "ar" || value === "en") setLangState(value);
+    } catch {
+      // Keep the server-rendered Arabic default when browser storage is unavailable.
+    }
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -52,7 +56,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, [lang]);
   const setLang = (value: string) => {
     setLangState(value);
-    localStorage.setItem("nexora-language", value);
+    try {
+      localStorage.setItem("nexora-language", value);
+    } catch {
+      // The language still changes for this session when storage is unavailable.
+    }
   };
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
