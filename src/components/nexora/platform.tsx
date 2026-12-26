@@ -19,8 +19,8 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
   community: {
     ar: "المجتمع",
     en: "Community",
-    description: "لا توجد منشورات بعد. المشاركة العامة تنتظر تشغيل الحسابات وخدمات المجتمع.",
-    english: "No posts yet. Public discussions require connected accounts and community services.",
+    description: "لا توجد منشورات معتمدة بعد. الحسابات تعمل، لكن إنشاء المنشورات العامة ينتظر اكتمال واجهة النشر والإشراف.",
+    english: "No approved posts yet. Accounts are active, while public posting still needs its publishing and moderation workflow.",
   },
   login: {
     ar: "تسجيل الدخول",
@@ -33,14 +33,14 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
   notifications: {
     ar: "الإشعارات",
     en: "Notifications",
-    description: "لا توجد إشعارات. الإشعارات الحقيقية تحتاج إلى حساب متصل.",
-    english: "There are no notifications. Live notifications require a connected account.",
+    description: "لا توجد إشعارات فعلية بعد. خدمة الإشعارات والتنبيهات الفورية لم تُربط بعد.",
+    english: "Live notifications are not implemented yet; the notification delivery service is still pending.",
   },
   messages: {
     ar: "الرسائل",
     en: "Messages",
     description:
-      "أُضيف محرك المحادثات والمجموعات إلى API مع حفظ الرسائل والتحقق من عضوية المحادثة. واجهة تسجيل الدخول وإصدار الجلسات لم تكتمل بعد، لذلك لم نفتح المراسلة للمستخدمين.",
+      "الحسابات والمحادثات الخاصة والجماعية تعمل عبر Cloudflare API، وتُحفظ الرسائل في الخدمة. التحديث يتم يدوياً؛ البث عبر WebSocket وإيصالات القراءة والإشراف الكامل للمجموعات ما زالت قيد التجهيز.",
     english:
       "Account registration, sign-in, private conversations and group messaging are active through the Cloudflare API. Live WebSocket delivery, read receipts and full group moderation are still pending.",
   },
@@ -71,17 +71,17 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
     ar: "الخصوصية",
     en: "Privacy",
     description:
-      "هذه مسودة وليست سياسة قانونية نهائية. بيانات المسودات والملف الشخصي تبقى في المتصفح الحالي حتى ربط الحسابات.",
+      "هذه مسودة وليست سياسة قانونية نهائية. بيانات الحساب والمحادثات تستخدم Cloudflare، بينما تبقى المسودات وبطاقة الملف المحلي في جلسة المتصفح الحالية.",
     english:
-      "This is a draft, not a final legal policy. Drafts and profile details stay in this browser until accounts are connected.",
+      "This is a draft, not a final legal policy. Account and conversation data use Cloudflare; local drafts and the editable profile card remain in the current browser session.",
   },
   terms: {
     ar: "شروط الاستخدام",
     en: "Terms of use",
     description:
-      "هذه ليست شروطًا قانونية نهائية. النشر العام والتنزيلات الفعلية غير متاحين حتى اعتماد سياسات التشغيل.",
+      "هذه ليست شروطاً قانونية نهائية. يمكن نشر بيانات الألعاب بروابط خارجية للمتصفح وأندرويد؛ أما استضافة الملفات وفحصها وتقديم التنزيلات من المنصة فلم تُفعّل بعد.",
     english:
-      "These are not final legal terms. Public publishing and downloads remain unavailable until operating policies are approved.",
+      "These are not final legal terms. Creator listings can use external browser and Android links; direct file hosting, file scanning and platform-managed downloads are not enabled.",
   },
 };
 
@@ -99,7 +99,7 @@ function PublishDraftPage() {
     event.preventDefault();
     const validation = validatePublish(title, description, version, url);
     if (validation) {
-      toast.error(validation);
+      const validationAr: Record<string, string> = {\n        "Project name must be at least 3 characters.": "يجب ألا يقل اسم المشروع عن 3 أحرف.",\n        "Description must be at least 20 characters.": "يجب ألا يقل الوصف عن 20 حرفاً.",\n        "Use a version such as 1.0.0.": "استخدم رقم إصدار مثل 1.0.0.",\n        "Use a valid HTTPS URL.": "أدخل رابط HTTPS صالحاً.",\n      };\n      toast.error(ar ? validationAr[validation] ?? validation : validation);
       return;
     }
     setDrafts((previous) => [
@@ -389,10 +389,11 @@ function CommunityPage() {
   const ar = lang === "ar";
   const [posts, setPosts] = useState<ApiCommunityPost[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     let active = true;
-    getPublicCommunityPosts(1, 30)
+    setStatus("loading");\n    getPublicCommunityPosts(1, 30)
       .then((items) => {
         if (active) {
           setPosts(items);
@@ -405,7 +406,7 @@ function CommunityPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refresh]);
 
   return (
     <>
@@ -421,8 +422,8 @@ function CommunityPage() {
         <ShieldCheck size={16} />
         <span>
           {ar
-            ? "يعرض المجتمع المنشورات المعتمدة فقط. إنشاء المنشورات العامة معطّل حتى تفعيل الحسابات والإشراف."
-            : "Only approved posts are displayed. Public posting is disabled until accounts and moderation are enabled."}
+            ? "يعرض المجتمع المنشورات المعتمدة فقط. الحسابات تعمل، لكن نشر المنشورات العامة ينتظر اكتمال واجهة النشر والإشراف."
+            : "Only approved posts are displayed. Accounts are active; public posting still awaits its publishing and moderation workflow."}
         </span>
       </div>
       {status === "loading" ? (
@@ -440,7 +441,11 @@ function CommunityPage() {
               ? "لم نتمكن من قراءة المنشورات العامة."
               : "The public community feed could not be reached."
           }
-        />
+        >
+          <button className="button outline" onClick={() => setRefresh((value) => value + 1)}>
+            {ar ? "إعادة المحاولة" : "Retry"}
+          </button>
+        </Empty>
       ) : posts.length ? (
         <div className="community-feed">
           {posts.map((post) => (
@@ -510,8 +515,8 @@ export function PlatformPage({ kind }: { kind: string }) {
           <ul>
             <li>
               {ar
-                ? "مصادقة المستخدمين وربط المسودات بقاعدة البيانات."
-                : "User authentication and syncing drafts to the database."}
+                ? "الحسابات وتسجيل الدخول يعملان عبر API؛ مزامنة المسودات المحلية مع قاعدة البيانات لم تُنفذ بعد."
+                : "Accounts and sign-in work through the API; syncing local drafts to the database is not implemented yet."}
             </li>
             <li>
               {ar
@@ -520,13 +525,13 @@ export function PlatformPage({ kind }: { kind: string }) {
             </li>
             <li>
               {ar
-                ? "إيصالات القراءة والتحديث الفوري وإدارة أعضاء المجموعات بشكل كامل."
-                : "Account sign-in and private/group messaging are active. Real-time delivery, read receipts and full group administration remain pending."}
+                ? "البث الفوري عبر WebSocket وإيصالات القراءة والإشعارات الفعلية والإشراف الكامل للمجموعات."
+                : "Real-time WebSocket delivery, read receipts, live notifications and full group moderation."}
             </li>
             <li>
               {ar
-                ? "إدارة أعضاء المجموعات، إيصالات القراءة والإشعارات الفورية."
-                : "Group member management, read receipts and real-time notifications."}
+                ? "المحادثات الخاصة والجماعية تعمل، ويمكن تحديث الرسائل يدوياً."
+                : "Private and group conversations are active; messages are refreshed manually."}
             </li>
             <li>
               {ar
