@@ -181,6 +181,7 @@ export function MessagesPage() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
+    [messagesLoading, setMessagesLoading] = useState(false),
     [invite, setInvite] = useState(""),
     [refresh, setRefresh] = useState(0);
   const report = (e: unknown) =>
@@ -215,14 +216,21 @@ export function MessagesPage() {
   }, [token, refresh]);
   useEffect(() => {
     setMessages([]);
-    if (!token || !selected) return;
+    if (!token || !selected) {
+      setMessagesLoading(false);
+      return;
+    }
     let active = true;
+    setMessagesLoading(true);
     request<Message[]>(`/api/conversations/${encodeURIComponent(selected)}/messages`, token)
       .then((items) => {
         if (active) setMessages(items);
       })
       .catch((e) => {
         if (active) report(e);
+      })
+      .finally(() => {
+        if (active) setMessagesLoading(false);
       });
     return () => {
       active = false;
@@ -299,8 +307,8 @@ export function MessagesPage() {
         title={ar ? "مساحتك للمحادثات." : "Messages & groups."}
         description={
           ar
-            ? "محادثات فردية وجماعية محفوظة في حسابك. استخدم التحديث لقراءة الرسائل الجديدة."
-            : "Persistent private and group chats. Refresh to read new messages."
+            ? "محادثات فردية وجماعية محفوظة في حسابك. حدّث يدوياً لقراءة الرسائل الجديدة؛ البث الفوري وإيصالات القراءة غير متاحين بعد."
+            : "Private and group messages are saved to your account. Refresh manually for new messages; live delivery and read receipts are not available yet."
         }
         action={
           <button
@@ -433,7 +441,13 @@ export function MessagesPage() {
             </div>
           )}
           <div className="message-history" aria-live="polite">
-            {messages.map((m) => (
+            {messagesLoading ? (
+              <p className="tiny">{ar ? "جارٍ تحميل الرسائل…" : "Loading messages…"}</p>
+            ) : !selected ? (
+              <p className="tiny">{ar ? "اختر محادثة لعرض رسائلها." : "Choose a conversation to view its messages."}</p>
+            ) : messages.length === 0 ? (
+              <p className="tiny">{ar ? "لا توجد رسائل في هذه المحادثة بعد." : "There are no messages in this conversation yet."}</p>
+            ) : messages.map((m) => (
               <article className="review-card" key={m.id}>
                 <b>
                   {m.display_name} · @{m.username}
