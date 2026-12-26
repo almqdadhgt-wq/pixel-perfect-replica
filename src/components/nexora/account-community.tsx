@@ -320,8 +320,10 @@ export function MessagesPage() {
         title={ar ? "مساحتك للمحادثات." : "Messages & groups."}
         description={
           ar
-            ? "محادثات فردية وجماعية محفوظة في حسابك. حدّث يدوياً لقراءة الرسائل الجديدة؛ البث الفوري وإيصالات القراءة غير متاحين بعد."
-            : "Private and group messages are saved to your account. Refresh manually for new messages; live delivery and read receipts are not available yet."
+            ? "محادثات فردية وجماعية محفوظة في حسابك. حدّث يدوياً لقراءة الرسائل الجديدة؛ " +
+              "البث الفوري وإيصالات القراءة غير متاحين بعد."
+            : "Private and group messages are saved to your account. Refresh manually for new messages; " +
+              "live delivery and read receipts are not available yet."
         }
         action={
           <button
