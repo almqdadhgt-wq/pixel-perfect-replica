@@ -468,7 +468,9 @@ export function MessagesPage() {
               <p className="tiny">{ar ? "جارٍ تحميل الرسائل…" : "Loading messages…"}</p>
             ) : messagesStatus === "error" ? (
               <p className="tiny">
-                {ar ? "تعذر تحميل رسائل هذه المحادثة." : "Could not load messages for this conversation."}
+                {ar
+                  ? "تعذر تحميل رسائل هذه المحادثة."
+                  : "Could not load messages for this conversation."}
               </p>
             ) : messagesStatus === "idle" ? (
               <p className="tiny">
