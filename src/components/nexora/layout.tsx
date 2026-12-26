@@ -176,7 +176,7 @@ export function Layout({ children }: { children: ReactNode }) {
             onChange={(e) => setQ(e.target.value)}
           />
         </form>
-        <nav aria-label="Main navigation">
+        <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
           {navGroup(mainNav)}
           <div className="nav-label">{ar ? "اكتشف المنصة" : "EXPLORE"}</div>
           {navGroup(browseNav)}
@@ -217,7 +217,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="main-content" id="main-content">
         {ready && (
           <span data-testid="app-ready" className="sr-only">
-            Ready
+            {ar ? "جاهز" : "Ready"}
           </span>
         )}
         {children}
