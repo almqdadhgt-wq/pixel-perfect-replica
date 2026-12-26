@@ -1,154 +1,233 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Brain, Gamepad2, RotateCcw, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { PageTitle } from "./layout";
+import { useAccount } from "./auth";
+import { useDemo } from "./state";
 import { NEXORA_API_URL } from "@/lib/nexora-api";
+import {
+  calculateMemoryScore,
+  createMemoryDeck,
+  MEMORY_SYMBOLS,
+  type MemoryCard,
+} from "./arcade-logic";
 
-const symbols = ["🍋", "🚀", "🎮", "🌙", "🍀", "⭐"];
-type Card = { id: number; symbol: string; open: boolean; matched: boolean };
+type LeaderboardEntry = {
+  username: string;
+  display_name: string;
+  score: number;
+  created_at: string;
+};
 
 export function ArcadePage() {
-  const [cards, setCards] = useState<Card[]>([]);
+  const { token, ready } = useAccount();
+  const { lang } = useDemo();
+  const ar = lang === "ar";
+  const [cards, setCards] = useState<MemoryCard[]>(createMemoryDeck);
   const [moves, setMoves] = useState(0);
   const [matches, setMatches] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [leaderboard, setLeaderboard] = useState<
-    { username: string; display_name: string; score: number; created_at: string }[]
-  >([]);
-  const [token, setToken] = useState("");
-  const complete = cards.length > 0 && matches === symbols.length;
-  const score = useMemo(() => Math.max(100, 1200 - moves * 35 - seconds * 3), [moves, seconds]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardStatus, setLeaderboardStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [boardRefresh, setBoardRefresh] = useState(0);
+  const [scoreSubmitStatus, setScoreSubmitStatus] = useState<
+    "idle" | "submitting" | "submitted" | "error"
+  >("idle");
+  const roundRef = useRef(1);
+  const submittedRoundRef = useRef<number | null>(null);
+  const timeoutIdsRef = useRef<number[]>([]);
+  const complete = cards.length > 0 && matches === MEMORY_SYMBOLS.length;
+  const score = useMemo(() => calculateMemoryScore(moves, seconds), [moves, seconds]);
+
+  function clearGameTimeouts() {
+    timeoutIdsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+    timeoutIdsRef.current = [];
+  }
+
+  function scheduleGameTimeout(callback: () => void, delay: number) {
+    const scheduledRound = roundRef.current;
+    const timeoutId = window.setTimeout(() => {
+      timeoutIdsRef.current = timeoutIdsRef.current.filter((id) => id !== timeoutId);
+      if (roundRef.current === scheduledRound) callback();
+    }, delay);
+    timeoutIdsRef.current.push(timeoutId);
+  }
 
   function newGame() {
-    const deck = [...symbols, ...symbols].map((symbol, id) => ({
-      id,
-      symbol,
-      open: false,
-      matched: false,
-    }));
-    for (let index = deck.length - 1; index > 0; index--) {
-      const swap = Math.floor(Math.random() * (index + 1));
-      [deck[index], deck[swap]] = [deck[swap], deck[index]];
-    }
-    setCards(deck);
+    roundRef.current += 1;
+    clearGameTimeouts();
+    submittedRoundRef.current = null;
+    setCards(createMemoryDeck());
     setMoves(0);
     setMatches(0);
     setSeconds(0);
     setStarted(false);
     setBusy(false);
+    setScoreSubmitStatus("idle");
   }
 
-  useEffect(() => {
-    newGame();
-    setToken(sessionStorage.getItem("nexora_token") || "");
-  }, []);
+  useEffect(
+    () => () => {
+      roundRef.current += 1;
+      clearGameTimeouts();
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!started || complete) return;
     const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
     return () => window.clearInterval(timer);
   }, [started, complete]);
+
   useEffect(() => {
     let active = true;
+    setLeaderboardStatus("loading");
     fetch(`${NEXORA_API_URL}/api/games/memory-match/leaderboard`)
-      .then((response) => response.json())
-      .then((result) => {
-        if (active && result.ok) setLeaderboard(result.data);
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Leaderboard request failed.");
+        const result = (await response.json()) as {
+          ok: boolean;
+          data?: LeaderboardEntry[];
+        };
+        if (!result.ok) throw new Error("Leaderboard is unavailable.");
+        if (active) {
+          setLeaderboard(Array.isArray(result.data) ? result.data : []);
+          setLeaderboardStatus("ready");
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setLeaderboardStatus("error");
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [boardRefresh]);
 
-  async function flip(id: number) {
+  function flip(id: number) {
     if (busy || complete || !cards.length) return;
     const card = cards.find((item) => item.id === id);
     if (!card || card.open || card.matched) return;
+
     setStarted(true);
     const opened = cards.map((item) => (item.id === id ? { ...item, open: true } : item));
     const visible = opened.filter((item) => item.open && !item.matched);
     setCards(opened);
-    if (visible.length === 2) {
-      setMoves((value) => value + 1);
-      if (visible[0].symbol === visible[1].symbol) {
-        setTimeout(() => {
-          setCards((current) =>
-            current.map((item) =>
-              item.symbol === visible[0].symbol ? { ...item, matched: true, open: false } : item,
-            ),
-          );
-          setMatches((value) => value + 1);
-        }, 350);
-      } else {
-        setBusy(true);
-        setTimeout(() => {
-          setCards((current) =>
-            current.map((item) => (item.open && !item.matched ? { ...item, open: false } : item)),
-          );
-          setBusy(false);
-        }, 850);
-      }
+
+    if (visible.length !== 2) return;
+    const first = visible[0];
+    const second = visible[1];
+    if (!first || !second) return;
+
+    setMoves((value) => value + 1);
+    setBusy(true);
+    if (first.symbol === second.symbol) {
+      scheduleGameTimeout(() => {
+        setCards((current) =>
+          current.map((item) =>
+            item.symbol === first.symbol ? { ...item, matched: true, open: false } : item,
+          ),
+        );
+        setMatches((value) => value + 1);
+        setBusy(false);
+      }, 350);
+      return;
     }
+
+    scheduleGameTimeout(() => {
+      setCards((current) =>
+        current.map((item) => (item.open && !item.matched ? { ...item, open: false } : item)),
+      );
+      setBusy(false);
+    }, 850);
   }
 
   useEffect(() => {
     if (!complete || !token) return;
-    fetch(`${NEXORA_API_URL}/api/games/memory-match/scores`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ score, mode: "memory-match" }),
-    })
-      .then(async (response) => {
-        const result = await response.json();
-        if (response.ok && result.ok) {
-          toast.success(`Score submitted: ${score}`);
-          const board = await fetch(`${NEXORA_API_URL}/api/games/memory-match/leaderboard`).then(
-            (r) => r.json(),
-          );
-          if (board.ok) setLeaderboard(board.data);
+    const completedRound = roundRef.current;
+    if (submittedRoundRef.current === completedRound) return;
+    submittedRoundRef.current = completedRound;
+    let active = true;
+    setScoreSubmitStatus("submitting");
+
+    void (async () => {
+      try {
+        const response = await fetch(`${NEXORA_API_URL}/api/games/memory-match/scores`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ score, mode: "memory-match" }),
+        });
+        const result = (await response.json()) as { ok: boolean; error?: { message?: string } };
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error?.message || "Could not submit the score.");
         }
-      })
-      .catch(() => {});
-  }, [complete, token]);
+        if (active && roundRef.current === completedRound) {
+          setScoreSubmitStatus("submitted");
+          toast.success(ar ? "تم إرسال النتيجة إلى لوحة المجتمع." : "Score submitted to the community board.");
+          setBoardRefresh((value) => value + 1);
+        }
+      } catch {
+        if (active && roundRef.current === completedRound) {
+          setScoreSubmitStatus("error");
+          toast.error(ar ? "تعذر إرسال النتيجة. لم تُحفظ على الخادم." : "Score submission failed. It was not saved.");
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [ar, complete, score, token]);
 
   return (
     <>
       <PageTitle
-        title="NEXORA Arcade"
-        description="Play quick, skill-based mini-games. Scores are community submissions, not verified competition results."
+        title={ar ? "ساحة NEXORA" : "NEXORA Arcade"}
+        description={
+          ar
+            ? "ألعاب قصيرة تعتمد على المهارة. النتائج يرسلها اللاعبون وليست منافسة موثقة ضد الغش."
+            : "Play quick, skill-based mini-games. Scores are community submissions, not verified competition results."
+        }
       />
       <section className="platform-panel">
         <div className="collection-actions">
           <div>
-            <span className="section-index">01 / MEMORY MATCH</span>
+            <span className="section-index">01 / {ar ? "طابق الرموز" : "MEMORY MATCH"}</span>
             <h2>
               <Brain size={20} />
-              Memory Match
+              {ar ? "طابق الرموز" : "Memory Match"}
             </h2>
             <p className="tiny">
-              Find all six pairs. Fewer moves and less time earn a higher score.
+              {ar
+                ? "اعثر على الأزواج الستة. كلما قلّت الحركات والوقت ارتفعت نتيجتك."
+                : "Find all six pairs. Fewer moves and less time earn a higher score."}
             </p>
           </div>
           <button className="button outline" onClick={newGame}>
             <RotateCcw size={16} />
-            New game
+            {ar ? "لعبة جديدة" : "New game"}
           </button>
         </div>
         <div className="arcade-stats">
           <span>
-            Moves <b>{moves}</b>
+            {ar ? "الحركات" : "Moves"} <b>{moves}</b>
           </span>
           <span>
-            Time <b>{seconds}s</b>
+            {ar ? "الوقت" : "Time"} <b>{seconds}{ar ? "ث" : "s"}</b>
           </span>
           <span>
-            Matches <b>{matches}/6</b>
+            {ar ? "الأزواج" : "Matches"} <b>{matches}/6</b>
           </span>
           <span>
-            Score <b>{complete ? score : "—"}</b>
+            {ar ? "النتيجة" : "Score"} <b>{complete ? score : "—"}</b>
           </span>
         </div>
         <div className="memory-grid">
@@ -156,25 +235,50 @@ export function ArcadePage() {
             <button
               key={card.id}
               className={`memory-card ${card.open || card.matched ? "revealed" : ""}`}
-              onClick={() => void flip(card.id)}
+              onClick={() => flip(card.id)}
               disabled={card.open || card.matched || busy || complete}
-              aria-label={card.open || card.matched ? card.symbol : "Hidden card"}
+              aria-label={
+                card.open || card.matched
+                  ? card.symbol
+                  : ar
+                    ? "بطاقة مخفية"
+                    : "Hidden card"
+              }
             >
-              {card.open || card.matched ? card.symbol : "?"}
+              {card.open || card.matched ? card.symbol : "؟"}
             </button>
           ))}
         </div>
         {complete && (
-          <div className="demo-notice">
+          <div className="demo-notice" aria-live="polite">
             <Trophy size={17} />
-            Completed in {moves} moves and {seconds} seconds. Final score: {score}.{" "}
-            {token ? (
-              "Your score was submitted to the community leaderboard."
+            {ar
+              ? `اكتملت اللعبة في ${moves} حركات و${seconds} ثانية. النتيجة النهائية: ${score}.`
+              : `Completed in ${moves} moves and ${seconds} seconds. Final score: ${score}.`}
+            {!ready ? (
+              <span>{ar ? " جارٍ التحقق من الحساب…" : " Checking account…"}</span>
+            ) : token ? (
+              <span>
+                {scoreSubmitStatus === "submitting"
+                  ? ar
+                    ? " جارٍ إرسال النتيجة…"
+                    : " Submitting score…"
+                  : scoreSubmitStatus === "submitted"
+                    ? ar
+                      ? " أُرسلت النتيجة إلى لوحة المجتمع."
+                      : " Your score was submitted to the community leaderboard."
+                    : scoreSubmitStatus === "error"
+                      ? ar
+                        ? " لم يتم إرسال النتيجة."
+                        : " The score was not submitted."
+                      : ""}
+              </span>
             ) : (
-              <>
+              <span>
                 {" "}
-                <Link to="/login">Sign in</Link> to submit your score.
-              </>
+                <Link to="/login">{ar ? "سجّل الدخول" : "Sign in"}</Link>
+                {ar ? " لإرسال نتيجتك." : " to submit your score."}
+              </span>
             )}
           </div>
         )}
@@ -182,9 +286,20 @@ export function ArcadePage() {
       <section className="platform-panel">
         <h2>
           <Trophy size={19} />
-          Community leaderboard
+          {ar ? "لوحة نتائج المجتمع" : "Community leaderboard"}
         </h2>
-        {leaderboard.length ? (
+        {leaderboardStatus === "loading" ? (
+          <p className="tiny">{ar ? "جارٍ تحميل النتائج…" : "Loading scores…"}</p>
+        ) : leaderboardStatus === "error" ? (
+          <div>
+            <p className="tiny">
+              {ar ? "تعذر تحميل لوحة النتائج من الخدمة." : "Could not load the leaderboard from the service."}
+            </p>
+            <button className="button outline small" onClick={() => setBoardRefresh((value) => value + 1)}>
+              {ar ? "إعادة المحاولة" : "Retry"}
+            </button>
+          </div>
+        ) : leaderboard.length ? (
           <div className="community-feed">
             {leaderboard.map((entry, index) => (
               <div
@@ -201,21 +316,27 @@ export function ArcadePage() {
           </div>
         ) : (
           <p className="tiny">
-            No scores yet. Complete a game and submit your result to start the board.
+            {ar ? "لا توجد نتائج بعد. أكمل لعبة وأرسل نتيجتك لتبدأ اللوحة." : "No scores yet. Complete a game and submit your result to start the board."}
           </p>
         )}
         <p className="tiny">
-          Scores are self-reported by players. They are not anti-cheat verified.
+          {ar
+            ? "النتائج يرسلها اللاعبون بأنفسهم ولا تخضع حالياً للتحقق من الغش."
+            : "Scores are self-reported by players. They are not anti-cheat verified."}
         </p>
       </section>
       <section className="platform-panel">
         <h2>
           <Gamepad2 size={19} />
-          Creator games
+          {ar ? "ألعاب المبدعين" : "Creator games"}
         </h2>
-        <p>Browse published games created by the NEXORA community.</p>
+        <p>
+          {ar
+            ? "تصفح الألعاب التي نشرها أعضاء مجتمع NEXORA."
+            : "Browse published games created by the NEXORA community."}
+        </p>
         <Link to="/games" className="button outline">
-          Explore published games
+          {ar ? "استكشف الألعاب المنشورة" : "Explore published games"}
         </Link>
       </section>
     </>
