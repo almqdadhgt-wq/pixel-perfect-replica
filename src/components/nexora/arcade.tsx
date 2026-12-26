@@ -171,13 +171,19 @@ export function ArcadePage() {
         }
         if (active && roundRef.current === completedRound) {
           setScoreSubmitStatus("submitted");
-          toast.success(ar ? "تم إرسال النتيجة إلى لوحة المجتمع." : "Score submitted to the community board.");
+          toast.success(
+            ar ? "تم إرسال النتيجة إلى لوحة المجتمع." : "Score submitted to the community board.",
+          );
           setBoardRefresh((value) => value + 1);
         }
       } catch {
         if (active && roundRef.current === completedRound) {
           setScoreSubmitStatus("error");
-          toast.error(ar ? "تعذر إرسال النتيجة. لم تُحفظ على الخادم." : "Score submission failed. It was not saved.");
+          toast.error(
+            ar
+              ? "تعذر إرسال النتيجة. لم تُحفظ على الخادم."
+              : "Score submission failed. It was not saved.",
+          );
         }
       }
     })();
@@ -221,7 +227,11 @@ export function ArcadePage() {
             {ar ? "الحركات" : "Moves"} <b>{moves}</b>
           </span>
           <span>
-            {ar ? "الوقت" : "Time"} <b>{seconds}{ar ? "ث" : "s"}</b>
+            {ar ? "الوقت" : "Time"}{" "}
+            <b>
+              {seconds}
+              {ar ? "ث" : "s"}
+            </b>
           </span>
           <span>
             {ar ? "الأزواج" : "Matches"} <b>{matches}/6</b>
@@ -238,11 +248,7 @@ export function ArcadePage() {
               onClick={() => flip(card.id)}
               disabled={card.open || card.matched || busy || complete}
               aria-label={
-                card.open || card.matched
-                  ? card.symbol
-                  : ar
-                    ? "بطاقة مخفية"
-                    : "Hidden card"
+                card.open || card.matched ? card.symbol : ar ? "بطاقة مخفية" : "Hidden card"
               }
             >
               {card.open || card.matched ? card.symbol : "؟"}
@@ -293,9 +299,14 @@ export function ArcadePage() {
         ) : leaderboardStatus === "error" ? (
           <div>
             <p className="tiny">
-              {ar ? "تعذر تحميل لوحة النتائج من الخدمة." : "Could not load the leaderboard from the service."}
+              {ar
+                ? "تعذر تحميل لوحة النتائج من الخدمة."
+                : "Could not load the leaderboard from the service."}
             </p>
-            <button className="button outline small" onClick={() => setBoardRefresh((value) => value + 1)}>
+            <button
+              className="button outline small"
+              onClick={() => setBoardRefresh((value) => value + 1)}
+            >
               {ar ? "إعادة المحاولة" : "Retry"}
             </button>
           </div>
@@ -316,7 +327,9 @@ export function ArcadePage() {
           </div>
         ) : (
           <p className="tiny">
-            {ar ? "لا توجد نتائج بعد. أكمل لعبة وأرسل نتيجتك لتبدأ اللوحة." : "No scores yet. Complete a game and submit your result to start the board."}
+            {ar
+              ? "لا توجد نتائج بعد. أكمل لعبة وأرسل نتيجتك لتبدأ اللوحة."
+              : "No scores yet. Complete a game and submit your result to start the board."}
           </p>
         )}
         <p className="tiny">

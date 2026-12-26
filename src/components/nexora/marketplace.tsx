@@ -54,11 +54,24 @@ function detailTabLabel(value: string, ar: boolean) {
 function categoryText(value: string, ar: boolean) {
   if (!ar) return value;
   const labels: Record<string, string> = {
-    All: "الكل", Action: "أكشن", Adventure: "مغامرات", Racing: "سباقات", RPG: "لعب أدوار",
-    Strategy: "استراتيجية", Puzzle: "ألغاز", Arcade: "أركيد", Productivity: "إنتاجية",
-    Development: "تطوير", Creativity: "إبداع", Android: "أندرويد", Web: "ويب",
-    Desktop: "سطح المكتب", "Developer tools": "أدوات المطورين", "Open source": "مفتوح المصدر",
-    React: "React", TypeScript: "TypeScript",
+    All: "الكل",
+    Action: "أكشن",
+    Adventure: "مغامرات",
+    Racing: "سباقات",
+    RPG: "لعب أدوار",
+    Strategy: "استراتيجية",
+    Puzzle: "ألغاز",
+    Arcade: "أركيد",
+    Productivity: "إنتاجية",
+    Development: "تطوير",
+    Creativity: "إبداع",
+    Android: "أندرويد",
+    Web: "ويب",
+    Desktop: "سطح المكتب",
+    "Developer tools": "أدوات المطورين",
+    "Open source": "مفتوح المصدر",
+    React: "React",
+    TypeScript: "TypeScript",
   };
   return labels[value] ?? value;
 }
@@ -152,14 +165,22 @@ export function CatalogPage({
     <>
       <PageTitle
         title={title}
-        description={ar ? "اكتشف الألعاب والتطبيقات والمشاريع المستقلة المنشورة على NEXORA." : "Find independently made games, apps and projects published on NEXORA."}
+        description={
+          ar
+            ? "اكتشف الألعاب والتطبيقات والمشاريع المستقلة المنشورة على NEXORA."
+            : "Find independently made games, apps and projects published on NEXORA."
+        }
       />
       <div className="catalog-toolbar">
         <div className="search-field">
           <Search size={18} />
           <input
             aria-label={ar ? "البحث في المشاريع" : "Search projects"}
-            placeholder={ar ? "ابحث عن ألعاب وتطبيقات ومشاريع ومطورين..." : "Search games, apps, projects, and creators..."}
+            placeholder={
+              ar
+                ? "ابحث عن ألعاب وتطبيقات ومشاريع ومطورين..."
+                : "Search games, apps, projects, and creators..."
+            }
             value={q}
             onChange={(e) => update({ q: e.target.value, page: 1 })}
           />
@@ -228,12 +249,18 @@ export function CatalogPage({
       {loadState === "loading" ? (
         <Empty
           title={ar ? "جارٍ تحميل الكتالوج المباشر" : "Loading the live catalog"}
-          description={ar ? "نقرأ القوائم العامة من Cloudflare." : "Reading public listings from Cloudflare."}
+          description={
+            ar ? "نقرأ القوائم العامة من Cloudflare." : "Reading public listings from Cloudflare."
+          }
         />
       ) : loadState === "error" ? (
         <Empty
           title={ar ? "الكتالوج غير متاح" : "Catalog unavailable"}
-          description={ar ? "تعذر الوصول إلى API الكتالوج العام. لن نعرض قوائم تجريبية بدلاً منها." : "The public catalog API could not be reached. No sample listings are substituted."}
+          description={
+            ar
+              ? "تعذر الوصول إلى API الكتالوج العام. لن نعرض قوائم تجريبية بدلاً منها."
+              : "The public catalog API could not be reached. No sample listings are substituted."
+          }
         >
           <button className="button" onClick={() => update({ q, page })}>
             {ar ? "إعادة المحاولة" : "Retry"}
@@ -248,7 +275,11 @@ export function CatalogPage({
       ) : (
         <Empty
           title={ar ? "لا توجد مشاريع منشورة بعد" : "No published projects yet"}
-          description={ar ? "يعرض الكتالوج المشاريع الحقيقية فقط. لا توجد قوائم عامة تطابق عوامل التصفية الحالية." : "The catalog shows only real projects that have passed review. There are no public listings matching these filters."}
+          description={
+            ar
+              ? "يعرض الكتالوج المشاريع الحقيقية فقط. لا توجد قوائم عامة تطابق عوامل التصفية الحالية."
+              : "The catalog shows only real projects that have passed review. There are no public listings matching these filters."
+          }
         >
           <button
             className="button"
@@ -268,7 +299,9 @@ export function CatalogPage({
             {ar ? "السابق" : "Previous"}
           </button>
           <span>
-            {ar ? `الصفحة ${page} من ${Math.ceil(filtered.length / 8)}` : `Page ${page} of ${Math.ceil(filtered.length / 8)}`}
+            {ar
+              ? `الصفحة ${page} من ${Math.ceil(filtered.length / 8)}`
+              : `Page ${page} of ${Math.ceil(filtered.length / 8)}`}
           </span>
           <button
             className="button outline small"
@@ -307,7 +340,14 @@ export function DevelopersPage() {
   }, [query]);
   return (
     <>
-      <PageTitle title={ar ? "تعرّف على المبدعين" : "Meet the creators"} description={ar ? "المبدعون الذين لديهم أعمال عامة على NEXORA." : "Creators with public work on NEXORA."} />
+      <PageTitle
+        title={ar ? "تعرّف على المبدعين" : "Meet the creators"}
+        description={
+          ar
+            ? "المبدعون الذين لديهم أعمال عامة على NEXORA."
+            : "Creators with public work on NEXORA."
+        }
+      />
       <div className="search-field">
         <Search size={18} />
         <input
@@ -320,12 +360,18 @@ export function DevelopersPage() {
       {status === "loading" ? (
         <Empty
           title={ar ? "جارٍ تحميل المبدعين" : "Loading creators"}
-          description={ar ? "نقرأ ملفات المبدعين العامة من Cloudflare." : "Reading public creator profiles from Cloudflare."}
+          description={
+            ar
+              ? "نقرأ ملفات المبدعين العامة من Cloudflare."
+              : "Reading public creator profiles from Cloudflare."
+          }
         />
       ) : status === "error" ? (
         <Empty
           title={ar ? "قائمة المبدعين غير متاحة" : "Creators unavailable"}
-          description={ar ? "تعذر الوصول إلى دليل المبدعين." : "The creator directory could not be reached."}
+          description={
+            ar ? "تعذر الوصول إلى دليل المبدعين." : "The creator directory could not be reached."
+          }
         />
       ) : items.length ? (
         <div className="developer-grid large">
@@ -336,7 +382,11 @@ export function DevelopersPage() {
       ) : (
         <Empty
           title={ar ? "لا يوجد مبدعون عامون بعد" : "No public creators yet"}
-          description={ar ? "تظهر ملفات المبدعين بعد نشر مشروع عام واحد على الأقل واعتماده." : "Creator profiles appear after a creator has at least one approved public project."}
+          description={
+            ar
+              ? "تظهر ملفات المبدعين بعد نشر مشروع عام واحد على الأقل واعتماده."
+              : "Creator profiles appear after a creator has at least one approved public project."
+          }
         />
       )}
       <DemoNotice />
@@ -373,14 +423,20 @@ export function DeveloperPage({ username }: { username: string }) {
     return (
       <Empty
         title={ar ? "جارٍ تحميل ملف المبدع" : "Loading creator profile"}
-        description={ar ? "نقرأ الملف العام من Cloudflare." : "Reading the public profile from Cloudflare."}
+        description={
+          ar ? "نقرأ الملف العام من Cloudflare." : "Reading the public profile from Cloudflare."
+        }
       />
     );
   if (!profile)
     return (
       <Empty
         title={ar ? "لم يتم العثور على المبدع" : "Creator not found"}
-        description={ar ? "لا يملك هذا المبدع ملفاً عاماً أو تعذر تحميله." : "This creator has no public profile or it could not be loaded."}
+        description={
+          ar
+            ? "لا يملك هذا المبدع ملفاً عاماً أو تعذر تحميله."
+            : "This creator has no public profile or it could not be loaded."
+        }
       />
     );
   const d = profile.developer;
@@ -396,11 +452,19 @@ export function DeveloperPage({ username }: { username: string }) {
             {d.name}
             <BadgeCheck size={24} />
           </h1>
-          <p>@{d.username} · {ar ? "مبدع مستقل" : "Independent creator"}</p>
+          <p>
+            @{d.username} · {ar ? "مبدع مستقل" : "Independent creator"}
+          </p>
           <p>{d.bio || (ar ? "لم يضف المبدع نبذة بعد." : "No biography supplied.")}</p>
         </div>
         <button className="button" onClick={() => state.toggleFollow(d.name)}>
-          {state.follows.includes(d.name) ? (ar ? "تتابعه (محلياً)" : "Following (local)") : (ar ? "متابعة المبدع" : "Follow creator")}
+          {state.follows.includes(d.name)
+            ? ar
+              ? "تتابعه (محلياً)"
+              : "Following (local)"
+            : ar
+              ? "متابعة المبدع"
+              : "Follow creator"}
         </button>
       </div>
       <div className="profile-stat-row">
@@ -421,7 +485,11 @@ export function DeveloperPage({ username }: { username: string }) {
       ) : (
         <Empty
           title={ar ? "لا توجد أعمال منشورة" : "No published creations"}
-          description={ar ? "لا توجد مشاريع عامة متاحة لهذا المبدع." : "This creator has no public projects available."}
+          description={
+            ar
+              ? "لا توجد مشاريع عامة متاحة لهذا المبدع."
+              : "This creator has no public projects available."
+          }
         />
       )}
       <DemoNotice />
@@ -498,13 +566,24 @@ export function DetailPage({ slug }: { slug: string }) {
   }, [project?.id, slug]);
   if (loading)
     return (
-      <Empty title={ar ? "جارٍ تحميل المشروع" : "Loading project"} description={ar ? "نقرأ المشروع المنشور من Cloudflare." : "Reading the published project from Cloudflare."} />
+      <Empty
+        title={ar ? "جارٍ تحميل المشروع" : "Loading project"}
+        description={
+          ar
+            ? "نقرأ المشروع المنشور من Cloudflare."
+            : "Reading the published project from Cloudflare."
+        }
+      />
     );
   if (!project)
     return (
       <Empty
         title={ar ? "لم يتم العثور على المشروع" : "Project not found"}
-        description={ar ? "هذا المشروع غير منشور للعامة أو تعذر تحميله." : "This project is not publicly published or could not be loaded."}
+        description={
+          ar
+            ? "هذا المشروع غير منشور للعامة أو تعذر تحميله."
+            : "This project is not publicly published or could not be loaded."
+        }
       >
         <Link to="/explore" className="button">
           {ar ? "استكشف المشاريع" : "Explore projects"}
@@ -522,7 +601,17 @@ export function DetailPage({ slug }: { slug: string }) {
           to={project.type === "game" ? "/games" : project.type === "app" ? "/apps" : "/projects"}
         >
           <ChevronLeft size={13} />
-          {project.type === "game" ? (ar ? "الألعاب" : "Games") : project.type === "app" ? (ar ? "التطبيقات" : "Applications") : (ar ? "المشاريع" : "Projects")}
+          {project.type === "game"
+            ? ar
+              ? "الألعاب"
+              : "Games"
+            : project.type === "app"
+              ? ar
+                ? "التطبيقات"
+                : "Applications"
+              : ar
+                ? "المشاريع"
+                : "Projects"}
         </Link>
         <span>/</span>
         {project.title}
@@ -539,7 +628,17 @@ export function DetailPage({ slug }: { slug: string }) {
         <div>
           <div className="eyebrow">
             {ar ? "مستقل · " : "INDEPENDENT · "}
-            {project.type === "game" ? (ar ? "لعبة" : "GAME") : project.type === "app" ? (ar ? "تطبيق" : "APPLICATION") : (ar ? "مشروع" : "PROJECT")}
+            {project.type === "game"
+              ? ar
+                ? "لعبة"
+                : "GAME"
+              : project.type === "app"
+                ? ar
+                  ? "تطبيق"
+                  : "APPLICATION"
+                : ar
+                  ? "مشروع"
+                  : "PROJECT"}
           </div>
           <h1>{project.title}</h1>
           <div className="detail-meta">
@@ -558,7 +657,8 @@ export function DetailPage({ slug }: { slug: string }) {
               </span>
             )}
             <span>
-              {formatCount(project.downloads)} {project.type === "game" ? (ar ? "مرة لعب" : "plays") : (ar ? "تنزيلاً" : "downloads")}
+              {formatCount(project.downloads)}{" "}
+              {project.type === "game" ? (ar ? "مرة لعب" : "plays") : ar ? "تنزيلاً" : "downloads"}
             </span>
             <span>{ar ? "لم يحدد الإصدار" : "Version not supplied"}</span>
           </div>
@@ -566,7 +666,7 @@ export function DetailPage({ slug }: { slug: string }) {
         <div className="detail-actions">
           <button className="button" onClick={() => setModal("availability")}>
             {project.type === "game" ? <Play size={16} /> : <Download size={16} />}{" "}
-            {project.type === "game" ? (ar ? "العب الآن" : "Play now") : (ar ? "تنزيل" : "Download")}
+            {project.type === "game" ? (ar ? "العب الآن" : "Play now") : ar ? "تنزيل" : "Download"}
           </button>
           <button
             className={`button outline ${state.favorites.includes(slug) ? "selected" : ""}`}
@@ -574,7 +674,13 @@ export function DetailPage({ slug }: { slug: string }) {
             onClick={() => state.toggleFavorite(slug)}
           >
             <Heart size={16} fill={state.favorites.includes(slug) ? "currentColor" : "none"} />
-            {state.favorites.includes(slug) ? (ar ? "محفوظ محلياً" : "Saved locally") : (ar ? "حفظ محلي" : "Save locally")}
+            {state.favorites.includes(slug)
+              ? ar
+                ? "محفوظ محلياً"
+                : "Saved locally"
+              : ar
+                ? "حفظ محلي"
+                : "Save locally"}
           </button>
           <button
             className="icon-button"
@@ -604,7 +710,15 @@ export function DetailPage({ slug }: { slug: string }) {
         <div className="detail-main">
           {tab === "Overview" && (
             <>
-              <h2>{ar ? (project.type === "game" ? "عن هذه اللعبة" : project.type === "app" ? "عن هذا التطبيق" : "عن هذا المشروع") : `About this ${project.type}`}</h2>
+              <h2>
+                {ar
+                  ? project.type === "game"
+                    ? "عن هذه اللعبة"
+                    : project.type === "app"
+                      ? "عن هذا التطبيق"
+                      : "عن هذا المشروع"
+                  : `About this ${project.type}`}
+              </h2>
               <p>{project.description}</p>
               <p>
                 {ar
@@ -625,11 +739,16 @@ export function DetailPage({ slug }: { slug: string }) {
             <>
               <h2>{ar ? "معرض الصور" : "Artwork gallery"}</h2>
               <p>
-                {ar ? "صور أرفقها صاحب المشروع، وقد لا تكون لقطات مباشرة من اللعب." : "Artwork supplied for this public project. It is not necessarily a gameplay screenshot."}
+                {ar
+                  ? "صور أرفقها صاحب المشروع، وقد لا تكون لقطات مباشرة من اللعب."
+                  : "Artwork supplied for this public project. It is not necessarily a gameplay screenshot."}
               </p>
               {project.image ? (
                 <button className="gallery-image" onClick={() => setModal("image")}>
-                  <img src={project.image} alt={ar ? `صورة مرفقة لـ ${project.title}` : `${project.title} concept artwork`} />
+                  <img
+                    src={project.image}
+                    alt={ar ? `صورة مرفقة لـ ${project.title}` : `${project.title} concept artwork`}
+                  />
                   <span>
                     <Image size={15} /> {ar ? "عرض الصورة كاملة" : "View full image"}
                   </span>
@@ -637,7 +756,11 @@ export function DetailPage({ slug }: { slug: string }) {
               ) : (
                 <Empty
                   title={ar ? "لم تُرفق لقطات شاشة" : "No screenshots supplied"}
-                  description={ar ? "يمكن إرفاق لقطات شاشة عند نشر إصدار فعلي." : "Upload screenshots when publishing a real release."}
+                  description={
+                    ar
+                      ? "يمكن إرفاق لقطات شاشة عند نشر إصدار فعلي."
+                      : "Upload screenshots when publishing a real release."
+                  }
                 />
               )}
             </>
@@ -646,13 +769,19 @@ export function DetailPage({ slug }: { slug: string }) {
             <>
               <h2>{ar ? "تقييمات المجتمع" : "Community reviews"}</h2>
               <p>
-                {ar ? "تظهر التقييمات العامة بعد اعتمادها. التقييم الذي تحفظه أدناه يبقى في جلسة هذا المتصفح فقط ولا يُرسل إلى الخادم." : "Public reviews appear after moderator approval. Reviews you save below remain in this browser session and are not sent to the server."}
+                {ar
+                  ? "تظهر التقييمات العامة بعد اعتمادها. التقييم الذي تحفظه أدناه يبقى في جلسة هذا المتصفح فقط ولا يُرسل إلى الخادم."
+                  : "Public reviews appear after moderator approval. Reviews you save below remain in this browser session and are not sent to the server."}
               </p>
               {reviewsStatus === "loading" ? (
-                <p className="tiny">{ar ? "جارٍ تحميل التقييمات المعتمدة…" : "Loading approved reviews…"}</p>
+                <p className="tiny">
+                  {ar ? "جارٍ تحميل التقييمات المعتمدة…" : "Loading approved reviews…"}
+                </p>
               ) : reviewsStatus === "error" ? (
                 <p className="tiny">
-                  {ar ? "تعذر تحميل التقييمات العامة. ما زالت التقييمات المحلية متاحة." : "Could not load public reviews. Local reviews remain available."}
+                  {ar
+                    ? "تعذر تحميل التقييمات العامة. ما زالت التقييمات المحلية متاحة."
+                    : "Could not load public reviews. Local reviews remain available."}
                 </p>
               ) : publicReviews.length ? (
                 publicReviews.map((review) => (
@@ -670,7 +799,11 @@ export function DetailPage({ slug }: { slug: string }) {
                   </article>
                 ))
               ) : (
-                <p className="tiny">{ar ? "لم تُعتمد تقييمات عامة لهذا المشروع بعد." : "No public reviews have been approved for this project yet."}</p>
+                <p className="tiny">
+                  {ar
+                    ? "لم تُعتمد تقييمات عامة لهذا المشروع بعد."
+                    : "No public reviews have been approved for this project yet."}
+                </p>
               )}
               <h3>{ar ? "تقييمك المحلي" : "Your local review"}</h3>
               <form
@@ -680,7 +813,9 @@ export function DetailPage({ slug }: { slug: string }) {
                   if (!text.trim()) return;
                   if (reviews.length) {
                     toast.error(
-                      ar ? "يمكنك إضافة تقييم واحد لكل مشروع. حرّر تقييمك الحالي أدناه." : "You can add one review per project. Edit your existing review below.",
+                      ar
+                        ? "يمكنك إضافة تقييم واحد لكل مشروع. حرّر تقييمك الحالي أدناه."
+                        : "You can add one review per project. Edit your existing review below.",
                     );
                     return;
                   }
@@ -695,7 +830,11 @@ export function DetailPage({ slug }: { slug: string }) {
                     },
                   ]);
                   setText("");
-                  toast.success(ar ? "حُفظ التقييم في جلسة هذا المتصفح فقط." : "Review saved in this browser session only.");
+                  toast.success(
+                    ar
+                      ? "حُفظ التقييم في جلسة هذا المتصفح فقط."
+                      : "Review saved in this browser session only.",
+                  );
                 }}
               >
                 <div className="star-selector">
@@ -719,7 +858,9 @@ export function DetailPage({ slug }: { slug: string }) {
                   required
                   minLength={3}
                 />
-                <button className="button small">{ar ? "حفظ التقييم محلياً" : "Save local review"}</button>
+                <button className="button small">
+                  {ar ? "حفظ التقييم محلياً" : "Save local review"}
+                </button>
               </form>
               {reviews.map((r) => (
                 <article className="review-card" key={r.id}>
@@ -756,7 +897,11 @@ export function DetailPage({ slug }: { slug: string }) {
                   dateStyle: "long",
                 })}
               </span>
-              <p>{ar ? "لم تُنشر ملاحظات إصدار لهذا المشروع بعد." : "No versioned release notes have been published for this project."}</p>
+              <p>
+                {ar
+                  ? "لم تُنشر ملاحظات إصدار لهذا المشروع بعد."
+                  : "No versioned release notes have been published for this project."}
+              </p>
             </>
           )}
         </div>
@@ -770,8 +915,12 @@ export function DetailPage({ slug }: { slug: string }) {
               project.tags.includes("Android")
                 ? "Android"
                 : project.tags.includes("Desktop")
-                  ? (ar ? "سطح المكتب" : "Desktop")
-                  : (ar ? "متصفح الويب" : "Web browser"),
+                  ? ar
+                    ? "سطح المكتب"
+                    : "Desktop"
+                  : ar
+                    ? "متصفح الويب"
+                    : "Web browser",
             ],
             [ar ? "تاريخ النشر" : "Released", project.date],
             [ar ? "الترخيص" : "License", ar ? "لم يحدد" : "Not supplied"],
@@ -790,7 +939,11 @@ export function DetailPage({ slug }: { slug: string }) {
             className="button outline small"
             onClick={() => {
               if (!state.collections.length) {
-                toast.error(ar ? "أنشئ مجموعة أولاً في مكتبتك." : "Create a collection first in your library.");
+                toast.error(
+                  ar
+                    ? "أنشئ مجموعة أولاً في مكتبتك."
+                    : "Create a collection first in your library.",
+                );
                 return;
               }
               setModal("collection");
@@ -816,26 +969,48 @@ export function DetailPage({ slug }: { slug: string }) {
           <DialogTitle>
             {modal === "availability"
               ? project.type === "game"
-                ? (ar ? "ملف تشغيل اللعبة غير مرتبط" : "Game package not connected")
-                : (ar ? "الإصدار غير مرتبط" : "Release not connected")
+                ? ar
+                  ? "ملف تشغيل اللعبة غير مرتبط"
+                  : "Game package not connected"
+                : ar
+                  ? "الإصدار غير مرتبط"
+                  : "Release not connected"
               : modal === "report"
-                ? (ar ? "الإبلاغ عن المشروع" : "Report project")
+                ? ar
+                  ? "الإبلاغ عن المشروع"
+                  : "Report project"
                 : modal === "collection"
-                  ? (ar ? "اختر مجموعة" : "Choose a collection")
+                  ? ar
+                    ? "اختر مجموعة"
+                    : "Choose a collection"
                   : modal === "image"
-                    ? (ar ? "الصورة المرفقة" : "Concept artwork")
-                    : (ar ? "مشاركة المشروع" : "Share project")}
+                    ? ar
+                      ? "الصورة المرفقة"
+                      : "Concept artwork"
+                    : ar
+                      ? "مشاركة المشروع"
+                      : "Share project"}
           </DialogTitle>
           <DialogDescription>
             {modal === "availability"
-              ? (ar ? "صفحة المشروع عامة، لكن لا يوجد ملف إصدار موثّق مرفق. استضافة التنزيلات وتشغيل ملفات اللعبة من NEXORA غير متاحين حالياً." : "A public project page is available, but no verified release package is attached. Hosted downloads and game execution are not enabled yet.")
+              ? ar
+                ? "صفحة المشروع عامة، لكن لا يوجد ملف إصدار موثّق مرفق. استضافة التنزيلات وتشغيل ملفات اللعبة من NEXORA غير متاحين حالياً."
+                : "A public project page is available, but no verified release package is attached. Hosted downloads and game execution are not enabled yet."
               : modal === "report"
-                ? (ar ? "لا تُرسل البلاغات إلى المشرفين بعد؛ سير عمل الإشراف لم يُربط بعد." : "Reports are not delivered to moderators yet; the moderation workflow is not connected.")
+                ? ar
+                  ? "لا تُرسل البلاغات إلى المشرفين بعد؛ سير عمل الإشراف لم يُربط بعد."
+                  : "Reports are not delivered to moderators yet; the moderation workflow is not connected."
                 : modal === "collection"
-                  ? (ar ? "أضف المشروع إلى مجموعة محفوظة في جلسة هذا المتصفح." : "Add this project to a collection saved in this browser session.")
+                  ? ar
+                    ? "أضف المشروع إلى مجموعة محفوظة في جلسة هذا المتصفح."
+                    : "Add this project to a collection saved in this browser session."
                   : modal === "image"
-                    ? (ar ? "الصورة المرفقة بسجل المشروع العام." : "Artwork attached to the public project record.")
-                    : (ar ? "انسخ هذا العنوان لمشاركة صفحة المشروع." : "Copy this address to share the listing.")}
+                    ? ar
+                      ? "الصورة المرفقة بسجل المشروع العام."
+                      : "Artwork attached to the public project record."
+                    : ar
+                      ? "انسخ هذا العنوان لمشاركة صفحة المشروع."
+                      : "Copy this address to share the listing."}
           </DialogDescription>
           {modal === "availability" && (
             <Link to="/documentation" className="button outline">
@@ -843,13 +1018,21 @@ export function DetailPage({ slug }: { slug: string }) {
             </Link>
           )}
           {modal === "image" && (
-            <img className="modal-art" src={project.image} alt={ar ? `صورة ${project.title}` : `${project.title} artwork`} />
+            <img
+              className="modal-art"
+              src={project.image}
+              alt={ar ? `صورة ${project.title}` : `${project.title} artwork`}
+            />
           )}{" "}
           {modal === "report" && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                toast.success(ar ? "سُجل البلاغ في هذه الجلسة فقط ولم يُرسل إلى الإشراف." : "Report noted in this session only; it has not been sent to moderation.");
+                toast.success(
+                  ar
+                    ? "سُجل البلاغ في هذه الجلسة فقط ولم يُرسل إلى الإشراف."
+                    : "Report noted in this session only; it has not been sent to moderation.",
+                );
                 setModal("");
               }}
             >
@@ -875,7 +1058,11 @@ export function DetailPage({ slug }: { slug: string }) {
                       x.id === c.id ? { ...x, items: [...new Set([...x.items, slug])] } : x,
                     ),
                   );
-                  toast.success(ar ? `أُضيف إلى ${c.name} لهذه الجلسة.` : `Added to ${c.name} for this session.`);
+                  toast.success(
+                    ar
+                      ? `أُضيف إلى ${c.name} لهذه الجلسة.`
+                      : `Added to ${c.name} for this session.`,
+                  );
                   setModal("");
                 }}
               >

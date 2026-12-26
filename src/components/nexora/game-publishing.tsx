@@ -131,9 +131,7 @@ export function GamesHubPage() {
           <b>
             <Globe2 size={17} /> {ar ? "ألعاب المتصفح" : "Browser games"}
           </b>
-          <span className="tiny">
-            {ar ? "تعمل داخل إطار معزول" : "Play in a sandboxed frame"}
-          </span>
+          <span className="tiny">{ar ? "تعمل داخل إطار معزول" : "Play in a sandboxed frame"}</span>
         </div>
         <div className="collection-actions">
           <b>
@@ -148,7 +146,9 @@ export function GamesHubPage() {
         <Empty
           title={ar ? "جارٍ تحميل الألعاب" : "Loading games"}
           description={
-            ar ? "نقرأ الكتالوج الفعلي من Cloudflare." : "Reading the live game catalogue from Cloudflare."
+            ar
+              ? "نقرأ الكتالوج الفعلي من Cloudflare."
+              : "Reading the live game catalogue from Cloudflare."
           }
         />
       ) : loadState === "error" ? (
@@ -183,13 +183,7 @@ export function GamesHubPage() {
                     <div className="tag-list">
                       {(game.platform === "both"
                         ? [ar ? "المتصفح" : "Browser", "Android"]
-                        : [
-                            game.platform === "web"
-                              ? ar
-                                ? "المتصفح"
-                                : "Browser"
-                              : "Android",
-                          ]
+                        : [game.platform === "web" ? (ar ? "المتصفح" : "Browser") : "Android"]
                       ).map((label) => (
                         <span key={label}>{label}</span>
                       ))}
@@ -290,7 +284,11 @@ export function SubmitGamePage() {
         if (active) {
           setMineStatus("error");
           setMineError(
-            error instanceof Error ? error.message : ar ? "تعذر تحميل ألعابك." : "Could not load your games.",
+            error instanceof Error
+              ? error.message
+              : ar
+                ? "تعذر تحميل ألعابك."
+                : "Could not load your games.",
           );
         }
       });
@@ -309,7 +307,11 @@ export function SubmitGamePage() {
     } catch (error) {
       setMineStatus("error");
       setMineError(
-        error instanceof Error ? error.message : ar ? "تعذر تحديث القائمة." : "Could not refresh your list.",
+        error instanceof Error
+          ? error.message
+          : ar
+            ? "تعذر تحديث القائمة."
+            : "Could not refresh your list.",
       );
     }
   }
@@ -420,13 +422,20 @@ export function SubmitGamePage() {
           <label>
             {ar ? "التصنيف" : "Category"}
             <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {["Action", "Adventure", "Arcade", "Puzzle", "Racing", "RPG", "Strategy", "Other"].map(
-                (value) => (
-                  <option key={value} value={value}>
-                    {categoryLabel(value, ar)}
-                  </option>
-                ),
-              )}
+              {[
+                "Action",
+                "Adventure",
+                "Arcade",
+                "Puzzle",
+                "Racing",
+                "RPG",
+                "Strategy",
+                "Other",
+              ].map((value) => (
+                <option key={value} value={value}>
+                  {categoryLabel(value, ar)}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -502,13 +511,7 @@ export function SubmitGamePage() {
               : "This form accepts links, not file uploads. Add only HTTPS URLs for games or files you are allowed to distribute."}
           </div>
           <button className="button" type="submit" disabled={busy}>
-            {busy
-              ? ar
-                ? "جارٍ النشر…"
-                : "Publishing…"
-              : ar
-                ? "نشر اللعبة"
-                : "Publish game"}
+            {busy ? (ar ? "جارٍ النشر…" : "Publishing…") : ar ? "نشر اللعبة" : "Publish game"}
           </button>
         </form>
       )}
@@ -542,7 +545,9 @@ export function SubmitGamePage() {
             ))
           ) : (
             <p className="tiny">
-              {ar ? "لم تنشر ألعاباً من هذا الحساب بعد." : "You have not published any games from this account yet."}
+              {ar
+                ? "لم تنشر ألعاباً من هذا الحساب بعد."
+                : "You have not published any games from this account yet."}
             </p>
           )}
         </section>
@@ -584,7 +589,9 @@ export function CreatorGamePage({ slug }: { slug: string }) {
     return (
       <Empty
         title={ar ? "جارٍ تحميل اللعبة" : "Loading game"}
-        description={ar ? "نقرأ معلومات الإصدار المنشور." : "Loading its public release information."}
+        description={
+          ar ? "نقرأ معلومات الإصدار المنشور." : "Loading its public release information."
+        }
       />
     );
   }
@@ -593,7 +600,9 @@ export function CreatorGamePage({ slug }: { slug: string }) {
     return (
       <Empty
         title={ar ? "اللعبة غير موجودة" : "Game not found"}
-        description={ar ? "لا توجد لعبة منشورة بهذا العنوان." : "No published game matches this address."}
+        description={
+          ar ? "لا توجد لعبة منشورة بهذا العنوان." : "No published game matches this address."
+        }
       />
     );
   }

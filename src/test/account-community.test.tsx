@@ -9,9 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { children: ReactNode; to: string }) => (
-    <a href={to}>{children}</a>
-  ),
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
   useNavigate: () => mocks.navigate,
 }));
 
@@ -58,8 +56,9 @@ describe("account form validation", () => {
     const displayName = screen.getByLabelText("Display name");
     const username = screen.getByLabelText("Username");
     const password = screen.getByLabelText("Password");
-    const form = screen.getByRole("heading", { name: "Join NEXORA." }).parentElement
-      ?.parentElement?.querySelector("form");
+    const form = screen
+      .getByRole("heading", { name: "Join NEXORA." })
+      .parentElement?.parentElement?.querySelector("form");
 
     expect(form).not.toBeNull();
     expect(username).toHaveAttribute("minLength", "3");

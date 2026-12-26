@@ -19,9 +19,7 @@ describe("memory-match game logic", () => {
 
   it("resets each card to a fresh closed state", () => {
     const deck = createMemoryDeck(() => 0.25);
-    const opened = deck.map((card, index) =>
-      index === 0 ? { ...card, open: true } : card,
-    );
+    const opened = deck.map((card, index) => (index === 0 ? { ...card, open: true } : card));
     expect(opened.some((card) => card.open)).toBe(true);
 
     const nextRound = createMemoryDeck(() => 0.75);

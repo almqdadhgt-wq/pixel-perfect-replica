@@ -273,7 +273,11 @@ export function HomePage() {
             <ShieldCheck size={23} />
             <div>
               <b>{ar ? "النشر بعد المراجعة" : "Review before publishing"}</b>
-              <p>{ar ? "الحسابات تعمل؛ تخزين الملفات ورفعها عبر R2 قيد التجهيز" : "Accounts are active; R2 file storage and uploads are still pending"}</p>
+              <p>
+                {ar
+                  ? "الحسابات تعمل؛ تخزين الملفات ورفعها عبر R2 قيد التجهيز"
+                  : "Accounts are active; R2 file storage and uploads are still pending"}
+              </p>
             </div>
           </div>
           <Link to="/documentation" className="preview-link">

@@ -444,22 +444,30 @@ export function MessagesPage() {
             {messagesLoading ? (
               <p className="tiny">{ar ? "جارٍ تحميل الرسائل…" : "Loading messages…"}</p>
             ) : !selected ? (
-              <p className="tiny">{ar ? "اختر محادثة لعرض رسائلها." : "Choose a conversation to view its messages."}</p>
+              <p className="tiny">
+                {ar ? "اختر محادثة لعرض رسائلها." : "Choose a conversation to view its messages."}
+              </p>
             ) : messages.length === 0 ? (
-              <p className="tiny">{ar ? "لا توجد رسائل في هذه المحادثة بعد." : "There are no messages in this conversation yet."}</p>
-            ) : messages.map((m) => (
-              <article className="review-card" key={m.id}>
-                <b>
-                  {m.display_name} · @{m.username}
-                </b>
-                <p>{m.body}</p>
-                <span className="tiny">
-                  {new Date(
-                    m.created_at.endsWith("Z") ? m.created_at : m.created_at + "Z",
-                  ).toLocaleString(ar ? "ar" : "en")}
-                </span>
-              </article>
-            ))}
+              <p className="tiny">
+                {ar
+                  ? "لا توجد رسائل في هذه المحادثة بعد."
+                  : "There are no messages in this conversation yet."}
+              </p>
+            ) : (
+              messages.map((m) => (
+                <article className="review-card" key={m.id}>
+                  <b>
+                    {m.display_name} · @{m.username}
+                  </b>
+                  <p>{m.body}</p>
+                  <span className="tiny">
+                    {new Date(
+                      m.created_at.endsWith("Z") ? m.created_at : m.created_at + "Z",
+                    ).toLocaleString(ar ? "ar" : "en")}
+                  </span>
+                </article>
+              ))
+            )}
           </div>
           <form
             className="message-composer"

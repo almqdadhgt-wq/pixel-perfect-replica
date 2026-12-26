@@ -19,8 +19,10 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
   community: {
     ar: "المجتمع",
     en: "Community",
-    description: "لا توجد منشورات معتمدة بعد. الحسابات تعمل، لكن إنشاء المنشورات العامة ينتظر اكتمال واجهة النشر والإشراف.",
-    english: "No approved posts yet. Accounts are active, while public posting still needs its publishing and moderation workflow.",
+    description:
+      "لا توجد منشورات معتمدة بعد. الحسابات تعمل، لكن إنشاء المنشورات العامة ينتظر اكتمال واجهة النشر والإشراف.",
+    english:
+      "No approved posts yet. Accounts are active, while public posting still needs its publishing and moderation workflow.",
   },
   login: {
     ar: "تسجيل الدخول",
@@ -34,7 +36,8 @@ const pages: Record<string, { ar: string; en: string; description: string; engli
     ar: "الإشعارات",
     en: "Notifications",
     description: "لا توجد إشعارات فعلية بعد. خدمة الإشعارات والتنبيهات الفورية لم تُربط بعد.",
-    english: "Live notifications are not implemented yet; the notification delivery service is still pending.",
+    english:
+      "Live notifications are not implemented yet; the notification delivery service is still pending.",
   },
   messages: {
     ar: "الرسائل",
@@ -105,7 +108,7 @@ function PublishDraftPage() {
         "Use a version such as 1.0.0.": "استخدم رقم إصدار مثل 1.0.0.",
         "Use a valid HTTPS URL.": "أدخل رابط HTTPS صالحاً.",
       };
-      toast.error(ar ? validationAr[validation] ?? validation : validation);
+      toast.error(ar ? (validationAr[validation] ?? validation) : validation);
       return;
     }
     setDrafts((previous) => [

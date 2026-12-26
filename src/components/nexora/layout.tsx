@@ -120,15 +120,26 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             {ar ? "EN" : "العربية"}
           </button>
-          <Link to="/search" className="icon-button" aria-label={ar ? "البحث في NEXORA" : "Search NEXORA"}>
+          <Link
+            to="/search"
+            className="icon-button"
+            aria-label={ar ? "البحث في NEXORA" : "Search NEXORA"}
+          >
             <Search size={20} />
           </Link>
-          <Link to="/notifications" className="icon-button" aria-label={ar ? "الإشعارات" : "Notifications"}>
+          <Link
+            to="/notifications"
+            className="icon-button"
+            aria-label={ar ? "الإشعارات" : "Notifications"}
+          >
             <Bell size={19} />
           </Link>
           <span className="vertical-line" />
           <DropdownMenu>
-            <DropdownMenuTrigger className="user-trigger" aria-label={ar ? "قائمة الحساب" : "Account menu"}>
+            <DropdownMenuTrigger
+              className="user-trigger"
+              aria-label={ar ? "قائمة الحساب" : "Account menu"}
+            >
               <span className="user-avatar">
                 {state.profile.name ? state.profile.name.slice(0, 2) : "N"}
               </span>
