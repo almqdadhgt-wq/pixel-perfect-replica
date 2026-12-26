@@ -7,7 +7,7 @@
 - [x] Distinguish real catalogue loading, API failure, and a successful empty catalogue. No demo projects, placeholder games, or fabricated counts are inserted.
 - [x] Clarify which account/chat features are connected and which file, recovery, notification, and real-time features remain unavailable.
 - [x] Add Vitest coverage for core routes, memory-game deck/scoring/restart timer cleanup, and sign-up form constraints.
-- [x] Add a main-branch GitHub Actions quality workflow. Latest verified run: https://github.com/almqdadhgt-wq/pixel-perfect-replica/actions/runs/52003669563 (tests, strict typecheck, ESLint, and production build passed).
+- [x] Add a main-branch GitHub Actions quality workflow. Latest verified run: https://github.com/almqdadhgt-wq/pixel-perfect-replica/actions/runs/52004145401 (Prettier check, Vitest, strict typecheck, ESLint, and production build passed).
 
 ## Verification still required
 - [ ] Browser-based visual QA at 411x733 and desktop widths, in Arabic RTL and English LTR. This session did not have an available NEXORA preview/browser session, so no visual pass is claimed.
