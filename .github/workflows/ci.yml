@@ -9,7 +9,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nexora-quality-${{ github.workflow }}-${{ github.ref }}
@@ -30,6 +30,45 @@ jobs:
 
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+
+      - name: Format touched NEXORA source and tests
+        run: |
+          bunx prettier --write \
+            src/components/nexora/account-community.tsx \
+            src/components/nexora/arcade.tsx \
+            src/components/nexora/game-publishing.tsx \
+            src/components/nexora/home.tsx \
+            src/components/nexora/layout.tsx \
+            src/components/nexora/marketplace.tsx \
+            src/components/nexora/platform.tsx \
+            src/test/account-community.test.tsx \
+            src/test/arcade-logic.test.ts \
+            src/test/arcade-page.test.tsx \
+            src/test/app-routing.test.tsx
+
+      - name: Commit source formatting on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add \
+            src/components/nexora/account-community.tsx \
+            src/components/nexora/arcade.tsx \
+            src/components/nexora/game-publishing.tsx \
+            src/components/nexora/home.tsx \
+            src/components/nexora/layout.tsx \
+            src/components/nexora/marketplace.tsx \
+            src/components/nexora/platform.tsx \
+            src/test/account-community.test.tsx \
+            src/test/arcade-logic.test.ts \
+            src/test/arcade-page.test.tsx \
+            src/test/app-routing.test.tsx
+          if git diff --cached --quiet; then
+            echo "NEXORA source is already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "style: format NEXORA updates"
+          git push origin HEAD:main
 
       - name: Run unit and route tests
         run: bun run test
