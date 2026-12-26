@@ -39,6 +39,18 @@ import {
 import { ProjectCard, DeveloperCard, AppIcon } from "./cards";
 import { PageTitle, DemoNotice, Empty } from "./layout";
 import { useDemo } from "./state";
+
+function categoryText(value: string, ar: boolean) {
+  if (!ar) return value;
+  const labels: Record<string, string> = {
+    All: "الكل", Action: "أكشن", Adventure: "مغامرات", Racing: "سباقات", RPG: "لعب أدوار",
+    Strategy: "استراتيجية", Puzzle: "ألغاز", Arcade: "أركيد", Productivity: "إنتاجية",
+    Development: "تطوير", Creativity: "إبداع", Android: "أندرويد", Web: "ويب",
+    Desktop: "سطح المكتب", "Developer tools": "أدوات المطورين", "Open source": "مفتوح المصدر",
+    React: "React", TypeScript: "TypeScript",
+  };
+  return labels[value] ?? value;
+}
 export function Choose({
   value,
   onChange,
@@ -84,6 +96,8 @@ export function CatalogPage({
     type?: string;
   };
   const navigate = useNavigate();
+  const { lang } = useDemo();
+  const ar = lang === "ar";
   const q = search.q ?? "";
   const category = search.category ?? initialCategory;
   const sort = search.sort ?? defaultSort;
@@ -127,21 +141,21 @@ export function CatalogPage({
     <>
       <PageTitle
         title={title}
-        description="Find independently made games, apps and projects published on NEXORA."
+        description={ar ? "اكتشف الألعاب والتطبيقات والمشاريع المستقلة المنشورة على NEXORA." : "Find independently made games, apps and projects published on NEXORA."}
       />
       <div className="catalog-toolbar">
         <div className="search-field">
           <Search size={18} />
           <input
-            aria-label="Search projects"
-            placeholder="Search games, apps, projects, and creators..."
+            aria-label={ar ? "البحث في المشاريع" : "Search projects"}
+            placeholder={ar ? "ابحث عن ألعاب وتطبيقات ومشاريع ومطورين..." : "Search games, apps, projects, and creators..."}
             value={q}
             onChange={(e) => update({ q: e.target.value, page: 1 })}
           />
           {q && (
             <button
               className="icon-button"
-              aria-label="Clear search"
+              aria-label={ar ? "مسح البحث" : "Clear search"}
               onClick={() => update({ q: undefined, page: 1 })}
             >
               <X size={16} />
@@ -149,24 +163,24 @@ export function CatalogPage({
           )}
         </div>
         <Choose
-          label="Sort projects"
+          label={ar ? "ترتيب المشاريع" : "Sort projects"}
           value={sort}
           onChange={(v) => update({ sort: v, page: 1 })}
           options={[
-            { value: "newest", label: "Newest first" },
-            { value: "rating", label: "Highest rated" },
+            { value: "newest", label: ar ? "الأحدث أولاً" : "Newest first" },
+            { value: "rating", label: ar ? "الأعلى تقييماً" : "Highest rated" },
           ]}
         />
         {type === "all" && (
           <Choose
-            label="Project type"
+            label={ar ? "نوع المشروع" : "Project type"}
             value={selectedType}
             onChange={(v) => update({ type: v, page: 1 })}
             options={[
-              { value: "all", label: "All project types" },
-              { value: "game", label: "Games" },
-              { value: "app", label: "Applications" },
-              { value: "project", label: "Projects" },
+              { value: "all", label: ar ? "كل أنواع المشاريع" : "All project types" },
+              { value: "game", label: ar ? "ألعاب" : "Games" },
+              { value: "app", label: ar ? "تطبيقات" : "Applications" },
+              { value: "project", label: ar ? "مشاريع" : "Projects" },
             ]}
           />
         )}
@@ -178,38 +192,40 @@ export function CatalogPage({
             className={category === c ? "active" : ""}
             onClick={() => update({ category: c === "All" ? undefined : c, page: 1 })}
           >
-            {c}
+            {categoryText(c, ar)}
           </button>
         ))}
       </div>
       <div className="results-heading">
         <span>
-          {filtered.length} published projects {q && <>for “{q}”</>}
+          {ar
+            ? `${filtered.length} مشروعاً منشوراً${q ? ` عن “${q}”` : ""}`
+            : `${filtered.length} published projects${q ? ` for “${q}”` : ""}`}
         </span>
         {(category !== "All" || q || selectedType !== type) && (
           <button
             onClick={() => update({ q: undefined, category: undefined, type: undefined, page: 1 })}
           >
             <X size={12} />
-            Clear filters
+            {ar ? "مسح عوامل التصفية" : "Clear filters"}
           </button>
         )}
         <span>
-          <Globe2 size={13} /> Live public catalog
+          <Globe2 size={13} /> {ar ? "الكتالوج العام المباشر" : "Live public catalog"}
         </span>
       </div>
       {loadState === "loading" ? (
         <Empty
-          title="Loading the live catalog"
-          description="Reading public listings from Cloudflare."
+          title={ar ? "جارٍ تحميل الكتالوج المباشر" : "Loading the live catalog"}
+          description={ar ? "نقرأ القوائم العامة من Cloudflare." : "Reading public listings from Cloudflare."}
         />
       ) : loadState === "error" ? (
         <Empty
-          title="Catalog unavailable"
-          description="The public catalog API could not be reached. No sample listings are substituted."
+          title={ar ? "الكتالوج غير متاح" : "Catalog unavailable"}
+          description={ar ? "تعذر الوصول إلى API الكتالوج العام. لن نعرض قوائم تجريبية بدلاً منها." : "The public catalog API could not be reached. No sample listings are substituted."}
         >
           <button className="button" onClick={() => update({ q, page })}>
-            Retry
+            {ar ? "إعادة المحاولة" : "Retry"}
           </button>
         </Empty>
       ) : filtered.length ? (
@@ -220,14 +236,14 @@ export function CatalogPage({
         </div>
       ) : (
         <Empty
-          title="No published projects yet"
-          description="The catalog shows only real projects that have passed review. There are no public listings matching these filters."
+          title={ar ? "لا توجد مشاريع منشورة بعد" : "No published projects yet"}
+          description={ar ? "يعرض الكتالوج المشاريع الحقيقية فقط. لا توجد قوائم عامة تطابق عوامل التصفية الحالية." : "The catalog shows only real projects that have passed review. There are no public listings matching these filters."}
         >
           <button
             className="button"
             onClick={() => update({ q: undefined, category: undefined, type: undefined, page: 1 })}
           >
-            Clear all filters
+            {ar ? "مسح كل عوامل التصفية" : "Clear all filters"}
           </button>
         </Empty>
       )}
@@ -238,17 +254,17 @@ export function CatalogPage({
             disabled={page === 1}
             onClick={() => update({ page: page - 1 })}
           >
-            Previous
+            {ar ? "السابق" : "Previous"}
           </button>
           <span>
-            Page {page} of {Math.ceil(filtered.length / 8)}
+            {ar ? `الصفحة ${page} من ${Math.ceil(filtered.length / 8)}` : `Page ${page} of ${Math.ceil(filtered.length / 8)}`}
           </span>
           <button
             className="button outline small"
             disabled={page >= Math.ceil(filtered.length / 8)}
             onClick={() => update({ page: page + 1 })}
           >
-            Next
+            {ar ? "التالي" : "Next"}
           </button>
         </div>
       )}
@@ -257,6 +273,8 @@ export function CatalogPage({
   );
 }
 export function DevelopersPage() {
+  const { lang } = useDemo();
+  const ar = lang === "ar";
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<Developer[]>([]);
   const [status, setStatus] = useState("loading");
@@ -278,25 +296,25 @@ export function DevelopersPage() {
   }, [query]);
   return (
     <>
-      <PageTitle title="Meet the creators" description="Creators with public work on NEXORA." />
+      <PageTitle title={ar ? "تعرّف على المبدعين" : "Meet the creators"} description={ar ? "المبدعون الذين لديهم أعمال عامة على NEXORA." : "Creators with public work on NEXORA."} />
       <div className="search-field">
         <Search size={18} />
         <input
-          aria-label="Search developers"
-          placeholder="Search creators..."
+          aria-label={ar ? "البحث عن المطورين" : "Search developers"}
+          placeholder={ar ? "ابحث عن المبدعين..." : "Search creators..."}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
       {status === "loading" ? (
         <Empty
-          title="Loading creators"
-          description="Reading public creator profiles from Cloudflare."
+          title={ar ? "جارٍ تحميل المبدعين" : "Loading creators"}
+          description={ar ? "نقرأ ملفات المبدعين العامة من Cloudflare." : "Reading public creator profiles from Cloudflare."}
         />
       ) : status === "error" ? (
         <Empty
-          title="Creators unavailable"
-          description="The creator directory could not be reached."
+          title={ar ? "قائمة المبدعين غير متاحة" : "Creators unavailable"}
+          description={ar ? "تعذر الوصول إلى دليل المبدعين." : "The creator directory could not be reached."}
         />
       ) : items.length ? (
         <div className="developer-grid large">
@@ -306,8 +324,8 @@ export function DevelopersPage() {
         </div>
       ) : (
         <Empty
-          title="No public creators yet"
-          description="Creator profiles appear after a creator has at least one approved public project."
+          title={ar ? "لا يوجد مبدعون عامون بعد" : "No public creators yet"}
+          description={ar ? "تظهر ملفات المبدعين بعد نشر مشروع عام واحد على الأقل واعتماده." : "Creator profiles appear after a creator has at least one approved public project."}
         />
       )}
       <DemoNotice />
@@ -320,6 +338,7 @@ export function DeveloperPage({ username }: { username: string }) {
   );
   const [status, setStatus] = useState("loading");
   const state = useDemo();
+  const ar = state.lang === "ar";
   useEffect(() => {
     let active = true;
     getPublicDeveloper(username)
@@ -342,22 +361,22 @@ export function DeveloperPage({ username }: { username: string }) {
   if (status === "loading")
     return (
       <Empty
-        title="Loading creator profile"
-        description="Reading the public profile from Cloudflare."
+        title={ar ? "جارٍ تحميل ملف المبدع" : "Loading creator profile"}
+        description={ar ? "نقرأ الملف العام من Cloudflare." : "Reading the public profile from Cloudflare."}
       />
     );
   if (!profile)
     return (
       <Empty
-        title="Creator not found"
-        description="This creator has no public profile or it could not be loaded."
+        title={ar ? "لم يتم العثور على المبدع" : "Creator not found"}
+        description={ar ? "لا يملك هذا المبدع ملفاً عاماً أو تعذر تحميله." : "This creator has no public profile or it could not be loaded."}
       />
     );
   const d = profile.developer;
   return (
     <>
       <div className="profile-banner">
-        <span>BUILD SOMETHING EXTRAORDINARY.</span>
+        <span>{ar ? "اصنع شيئاً يستحق الاكتشاف." : "BUILD SOMETHING EXTRAORDINARY."}</span>
       </div>
       <div className="profile-head">
         <span className="developer-avatar large">{d.initials}</span>
@@ -366,22 +385,22 @@ export function DeveloperPage({ username }: { username: string }) {
             {d.name}
             <BadgeCheck size={24} />
           </h1>
-          <p>@{d.username} · Independent creator</p>
-          <p>{d.bio || "No biography supplied."}</p>
+          <p>@{d.username} · {ar ? "مبدع مستقل" : "Independent creator"}</p>
+          <p>{d.bio || (ar ? "لم يضف المبدع نبذة بعد." : "No biography supplied.")}</p>
         </div>
         <button className="button" onClick={() => state.toggleFollow(d.name)}>
-          {state.follows.includes(d.name) ? "Following" : "Follow creator"}
+          {state.follows.includes(d.name) ? (ar ? "تتابعه (محلياً)" : "Following (local)") : (ar ? "متابعة المبدع" : "Follow creator")}
         </button>
       </div>
       <div className="profile-stat-row">
         <span>
-          <b>{d.followers}</b> followers
+          <b>{d.followers}</b> {ar ? "متابعاً" : "followers"}
         </span>
         <span>
-          <b>{d.projects}</b> projects
+          <b>{d.projects}</b> {ar ? "مشروعاً" : "projects"}
         </span>
       </div>
-      <h2 className="subheading">Published creations</h2>
+      <h2 className="subheading">{ar ? "الأعمال المنشورة" : "Published creations"}</h2>
       {profile.projects.length ? (
         <div className="project-grid">
           {profile.projects.map((p) => (
@@ -390,8 +409,8 @@ export function DeveloperPage({ username }: { username: string }) {
         </div>
       ) : (
         <Empty
-          title="No published creations"
-          description="This creator has no public projects available."
+          title={ar ? "لا توجد أعمال منشورة" : "No published creations"}
+          description={ar ? "لا توجد مشاريع عامة متاحة لهذا المبدع." : "This creator has no public projects available."}
         />
       )}
       <DemoNotice />
