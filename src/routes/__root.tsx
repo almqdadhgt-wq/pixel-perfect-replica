@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { DemoProvider } from "@/components/nexora/state";
+import { AccountProvider } from "@/components/nexora/auth";
 import { Layout } from "@/components/nexora/layout";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -129,7 +130,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <DemoProvider><Layout><Outlet /></Layout><Toaster position="bottom-right" /></DemoProvider>
+      <DemoProvider><AccountProvider><Layout><Outlet /></Layout><Toaster position="bottom-right" /></AccountProvider></DemoProvider>
     </QueryClientProvider>
   );
 }

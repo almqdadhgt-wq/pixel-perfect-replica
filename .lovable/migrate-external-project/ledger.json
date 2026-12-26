@@ -1,1 +1,62 @@
-{"source":"NEXORA-project.zip","scope":"Reference archive inspected; no full backend migration authorized","capabilities":[{"capability":"frontend screens","source":"archive and current project","outcome":"recreate with empty catalog","status":"in_progress","next_action":"verify browser"},{"capability":"Cloudflare accounts, D1, R2 and Worker","source":"archive backend","outcome":"preserve infrastructure choice; not activated or imported as trusted production code","status":"pending","next_action":"owner supplies Cloudflare resources and approves connection"},{"capability":"records and users","source":"archive","outcome":"no record exports supplied","status":"pending","next_action":"real content; catalog intentionally empty"},{"capability":"payments, mail and isolated game hosting","source":"archive README","outcome":"not connected","status":"pending","next_action":"owner resources and separate verified implementation"}]}
+{
+  "source": "GitHub feature/cloudflare-nexora @ 524c937",
+  "scope": "Frontend integration; preserve existing Cloudflare API. No hosting migration or resource mutations.",
+  "capabilities": [
+    {
+      "capability": "frontend",
+      "source": "verified GitHub diffs",
+      "outcome": "integrate marketplace, accounts, messaging, arcade and creator games",
+      "status": "in_progress",
+      "next_action": "typecheck and browser QA"
+    },
+    {
+      "capability": "Cloudflare public API",
+      "source": "existing deployed endpoint",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "health HTTP 200; anonymous private reads HTTP 401"
+    },
+    {
+      "capability": "D1 and KV",
+      "source": "API health",
+      "outcome": "preserve",
+      "status": "partially_verified",
+      "next_action": "D1 connector authentication failed; verify account permissions"
+    },
+    {
+      "capability": "accounts and messages",
+      "source": "existing API",
+      "outcome": "preserve",
+      "status": "in_progress",
+      "next_action": "test UI and auth boundaries; no live account created"
+    },
+    {
+      "capability": "local workspace",
+      "source": "feature branch browser-local data",
+      "outcome": "session-only demonstration, no browser persistence of app data",
+      "status": "in_progress",
+      "next_action": "label limitation; D1 sync APIs remain pending"
+    },
+    {
+      "capability": "files/R2",
+      "source": "source and live health",
+      "outcome": "not enabled",
+      "status": "pending",
+      "next_action": "owner approval, scanning and storage budget"
+    },
+    {
+      "capability": "hosting",
+      "source": "existing app",
+      "outcome": "Lovable publishing only",
+      "status": "pending",
+      "next_action": "owner publishes after checks"
+    },
+    {
+      "capability": "production security",
+      "source": "source roadmap",
+      "outcome": "not fully audited",
+      "status": "pending",
+      "next_action": "recovery, email verification, moderation and external API authorization audit"
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArcadeRouteImport } from './routes/arcade'
 import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -32,6 +33,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SubmitGameRouteImport } from './routes/submit-game'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrendingRouteImport } from './routes/trending'
 import { Route as AppsIndexRouteImport } from './routes/apps.index'
@@ -47,6 +49,11 @@ import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArcadeRoute = ArcadeRouteImport.update({
+  id: '/arcade',
+  path: '/arcade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsRoute = CollectionsRouteImport.update({
@@ -159,6 +166,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubmitGameRoute = SubmitGameRouteImport.update({
+  id: '/submit-game',
+  path: '/submit-game',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -217,6 +229,7 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/arcade': typeof ArcadeRoute
   '/collections': typeof CollectionsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
@@ -239,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/publish': typeof PublishRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/submit-game': typeof SubmitGameRoute
   '/terms': typeof TermsRoute
   '/trending': typeof TrendingRoute
   '/apps/$slug': typeof AppsSlugRoute
@@ -253,6 +267,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arcade': typeof ArcadeRoute
   '/collections': typeof CollectionsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
@@ -275,6 +290,7 @@ export interface FileRoutesByTo {
   '/publish': typeof PublishRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/submit-game': typeof SubmitGameRoute
   '/terms': typeof TermsRoute
   '/trending': typeof TrendingRoute
   '/apps/$slug': typeof AppsSlugRoute
@@ -290,6 +306,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/arcade': typeof ArcadeRoute
   '/collections': typeof CollectionsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
@@ -312,6 +329,7 @@ export interface FileRoutesById {
   '/publish': typeof PublishRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/submit-game': typeof SubmitGameRoute
   '/terms': typeof TermsRoute
   '/trending': typeof TrendingRoute
   '/apps/$slug': typeof AppsSlugRoute
@@ -328,6 +346,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/arcade'
     | '/collections'
     | '/community'
     | '/contact'
@@ -350,6 +369,7 @@ export interface FileRouteTypes {
     | '/publish'
     | '/search'
     | '/settings'
+    | '/submit-game'
     | '/terms'
     | '/trending'
     | '/apps/$slug'
@@ -364,6 +384,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/arcade'
     | '/collections'
     | '/community'
     | '/contact'
@@ -386,6 +407,7 @@ export interface FileRouteTypes {
     | '/publish'
     | '/search'
     | '/settings'
+    | '/submit-game'
     | '/terms'
     | '/trending'
     | '/apps/$slug'
@@ -400,6 +422,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/arcade'
     | '/collections'
     | '/community'
     | '/contact'
@@ -422,6 +445,7 @@ export interface FileRouteTypes {
     | '/publish'
     | '/search'
     | '/settings'
+    | '/submit-game'
     | '/terms'
     | '/trending'
     | '/apps/$slug'
@@ -437,6 +461,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArcadeRoute: typeof ArcadeRoute
   CollectionsRoute: typeof CollectionsRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
@@ -459,6 +484,7 @@ export interface RootRouteChildren {
   PublishRoute: typeof PublishRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
+  SubmitGameRoute: typeof SubmitGameRoute
   TermsRoute: typeof TermsRoute
   TrendingRoute: typeof TrendingRoute
   AppsSlugRoute: typeof AppsSlugRoute
@@ -479,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arcade': {
+      id: '/arcade'
+      path: '/arcade'
+      fullPath: '/arcade'
+      preLoaderRoute: typeof ArcadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections': {
@@ -635,6 +668,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/submit-game': {
+      id: '/submit-game'
+      path: '/submit-game'
+      fullPath: '/submit-game'
+      preLoaderRoute: typeof SubmitGameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -717,6 +757,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArcadeRoute: ArcadeRoute,
   CollectionsRoute: CollectionsRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
@@ -739,6 +780,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublishRoute: PublishRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
+  SubmitGameRoute: SubmitGameRoute,
   TermsRoute: TermsRoute,
   TrendingRoute: TrendingRoute,
   AppsSlugRoute: AppsSlugRoute,
