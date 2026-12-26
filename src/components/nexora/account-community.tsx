@@ -181,7 +181,8 @@ export function MessagesPage() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
-    [messagesLoading, setMessagesLoading] = useState(false),
+    [conversationLoadError, setConversationLoadError] = useState(false),
+    [messagesStatus, setMessagesStatus] = useState<"idle" | "loading" | "ready" | "error">("idle"),
     [invite, setInvite] = useState(""),
     [refresh, setRefresh] = useState(0);
   const report = (e: unknown) =>
@@ -190,10 +191,15 @@ export function MessagesPage() {
     if (!token) {
       setConversations([]);
       setMessages([]);
+      setLoading(false);
+      setConversationLoadError(false);
+      setMessagesStatus("idle");
       return;
     }
     let active = true;
     setLoading(true);
+    setConversationLoadError(false);
+    setError("");
     request<Conversation[]>("/api/conversations", token)
       .then((items) => {
         if (active) {
@@ -205,7 +211,10 @@ export function MessagesPage() {
         }
       })
       .catch((e) => {
-        if (active) report(e);
+        if (active) {
+          setConversationLoadError(true);
+          report(e);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -217,20 +226,24 @@ export function MessagesPage() {
   useEffect(() => {
     setMessages([]);
     if (!token || !selected) {
-      setMessagesLoading(false);
+      setMessagesStatus("idle");
       return;
     }
     let active = true;
-    setMessagesLoading(true);
+    setMessagesStatus("loading");
     request<Message[]>(`/api/conversations/${encodeURIComponent(selected)}/messages`, token)
       .then((items) => {
-        if (active) setMessages(items);
+        if (active) {
+          setMessages(items);
+          setMessagesStatus("ready");
+          setError("");
+        }
       })
       .catch((e) => {
-        if (active) report(e);
-      })
-      .finally(() => {
-        if (active) setMessagesLoading(false);
+        if (active) {
+          setMessagesStatus("error");
+          report(e);
+        }
       });
     return () => {
       active = false;
@@ -378,6 +391,16 @@ export function MessagesPage() {
           </h2>
           {loading ? (
             <p>{ar ? "جارٍ التحميل…" : "Loading…"}</p>
+          ) : conversationLoadError ? (
+            <div>
+              <p>{ar ? "تعذر تحميل المحادثات." : "Could not load conversations."}</p>
+              <button
+                className="button outline small"
+                onClick={() => setRefresh((value) => value + 1)}
+              >
+                {ar ? "إعادة المحاولة" : "Retry"}
+              </button>
+            </div>
           ) : conversations.length ? (
             conversations.map((c) => (
               <button
@@ -441,9 +464,13 @@ export function MessagesPage() {
             </div>
           )}
           <div className="message-history" aria-live="polite">
-            {messagesLoading ? (
+            {messagesStatus === "loading" ? (
               <p className="tiny">{ar ? "جارٍ تحميل الرسائل…" : "Loading messages…"}</p>
-            ) : !selected ? (
+            ) : messagesStatus === "error" ? (
+              <p className="tiny">
+                {ar ? "تعذر تحميل رسائل هذه المحادثة." : "Could not load messages for this conversation."}
+              </p>
+            ) : messagesStatus === "idle" ? (
               <p className="tiny">
                 {ar ? "اختر محادثة لعرض رسائلها." : "Choose a conversation to view its messages."}
               </p>
