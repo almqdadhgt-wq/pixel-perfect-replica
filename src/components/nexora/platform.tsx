@@ -99,7 +99,13 @@ function PublishDraftPage() {
     event.preventDefault();
     const validation = validatePublish(title, description, version, url);
     if (validation) {
-      const validationAr: Record<string, string> = {\n        "Project name must be at least 3 characters.": "يجب ألا يقل اسم المشروع عن 3 أحرف.",\n        "Description must be at least 20 characters.": "يجب ألا يقل الوصف عن 20 حرفاً.",\n        "Use a version such as 1.0.0.": "استخدم رقم إصدار مثل 1.0.0.",\n        "Use a valid HTTPS URL.": "أدخل رابط HTTPS صالحاً.",\n      };\n      toast.error(ar ? validationAr[validation] ?? validation : validation);
+      const validationAr: Record<string, string> = {
+        "Project name must be at least 3 characters.": "يجب ألا يقل اسم المشروع عن 3 أحرف.",
+        "Description must be at least 20 characters.": "يجب ألا يقل الوصف عن 20 حرفاً.",
+        "Use a version such as 1.0.0.": "استخدم رقم إصدار مثل 1.0.0.",
+        "Use a valid HTTPS URL.": "أدخل رابط HTTPS صالحاً.",
+      };
+      toast.error(ar ? validationAr[validation] ?? validation : validation);
       return;
     }
     setDrafts((previous) => [
@@ -393,7 +399,8 @@ function CommunityPage() {
 
   useEffect(() => {
     let active = true;
-    setStatus("loading");\n    getPublicCommunityPosts(1, 30)
+    setStatus("loading");
+    getPublicCommunityPosts(1, 30)
       .then((items) => {
         if (active) {
           setPosts(items);
