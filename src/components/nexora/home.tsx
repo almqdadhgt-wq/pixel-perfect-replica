@@ -216,18 +216,26 @@ export function HomePage() {
                 ? ar
                   ? "الكتالوج غير متاح مؤقتاً."
                   : "The catalogue is temporarily unavailable."
-                : ar
-                  ? "البداية لم تُكتب بعد."
-                  : "The first chapter is yours."}
+                : catalogStatus === "loading"
+                  ? ar
+                    ? "جارٍ تحميل المشاريع المنشورة."
+                    : "Loading published projects."
+                  : ar
+                    ? "البداية لم تُكتب بعد."
+                    : "The first chapter is yours."}
             </h2>
             <p>
               {catalogStatus === "error"
                 ? ar
                   ? "تعذر جلب بيانات المشاريع من Cloudflare. لا نستبدلها بمحتوى تجريبي."
                   : "Project data could not be retrieved from Cloudflare. No sample listings are substituted."
-                : ar
-                  ? "لن يظهر هنا إلا مشروع حقيقي منشور عبر API. كن جزءًا من البداية."
-                  : "Only real projects returned by the API appear here. Be part of the beginning."}
+                : catalogStatus === "loading"
+                  ? ar
+                    ? "ننتظر بيانات الكتالوج الفعلية من Cloudflare."
+                    : "Waiting for the live catalogue data from Cloudflare."
+                  : ar
+                    ? "لن يظهر هنا إلا مشروع حقيقي منشور عبر API. كن جزءًا من البداية."
+                    : "Only real projects returned by the API appear here. Be part of the beginning."}
             </p>
           </div>
           <Link to="/publish" className="button outline">
@@ -290,8 +298,8 @@ export function HomePage() {
         <ShieldCheck size={17} />
         <p>
           {ar
-            ? "تحديث البنية: واجهة API وقاعدة D1 وKV والحسابات والمحادثات الخاصة والجماعية تعمل. نشر مشاريع المبدعين ورفع الملفات وR2 ما زالت قيد التجهيز."
-            : "Infrastructure update: API, D1, KV, account sign-in and private/group messaging are active. Creator publishing, file uploads and R2 are still being prepared."}
+            ? "تحديث البنية: واجهة API وقاعدة D1 وKV والحسابات والمحادثات الخاصة والجماعية تعمل. استضافة حزم الألعاب ورفع الملفات عبر R2 ما زالت قيد التجهيز."
+            : "Infrastructure update: API, D1, KV, account sign-in and private/group messaging are active. Direct package hosting, file uploads and R2 are still being prepared."}
         </p>
         <Link to="/documentation">{ar ? "التفاصيل" : "Details"}</Link>
       </div>
