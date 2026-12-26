@@ -87,13 +87,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "NEXORA — Play. Discover. Create." },
-      { name: "description", content: "Discover extraordinary games, innovative applications, and bold ideas from independent creators." },
+      {
+        name: "description",
+        content:
+          "Discover extraordinary games, innovative applications, and bold ideas from independent creators.",
+      },
       { name: "author", content: "NEXORA" },
       { property: "og:title", content: "NEXORA — Play. Discover. Create." },
-      { property: "og:description", content: "Discover extraordinary games, innovative applications, and bold ideas from independent creators." },
+      {
+        property: "og:description",
+        content:
+          "Discover extraordinary games, innovative applications, and bold ideas from independent creators.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      
     ],
     links: [
       {
@@ -101,7 +108,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;450;500;600;700&family=DM+Sans:wght@400;450;500;550;600;650;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -130,7 +136,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <DemoProvider><AccountProvider><Layout><Outlet /></Layout><Toaster position="bottom-right" /></AccountProvider></DemoProvider>
+      <DemoProvider>
+        <AccountProvider>
+          <Layout>
+            <Outlet />
+          </Layout>
+          <Toaster position="bottom-right" />
+        </AccountProvider>
+      </DemoProvider>
     </QueryClientProvider>
   );
 }

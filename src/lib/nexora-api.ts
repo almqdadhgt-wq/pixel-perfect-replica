@@ -33,7 +33,11 @@ async function apiGet<T>(path: string): Promise<T> {
     credentials: "omit",
   });
   const body = (await response.json()) as
-    | { ok: true; data: T; pagination?: { total: number; page: number; limit: number; totalPages: number } }
+    | {
+        ok: true;
+        data: T;
+        pagination?: { total: number; page: number; limit: number; totalPages: number };
+      }
     | { ok: false; error?: { code?: string; message?: string } };
 
   if (!response.ok || !body.ok) {
@@ -74,13 +78,15 @@ function toDeveloper(item: ApiDeveloper): Developer {
   };
 }
 
-export async function getPublicProjects(filters: {
-  q?: string;
-  type?: string;
-  category?: string;
-  page?: number;
-  limit?: number;
-} = {}): Promise<Project[]> {
+export async function getPublicProjects(
+  filters: {
+    q?: string;
+    type?: string;
+    category?: string;
+    page?: number;
+    limit?: number;
+  } = {},
+): Promise<Project[]> {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.type && filters.type !== "all") params.set("type", filters.type);

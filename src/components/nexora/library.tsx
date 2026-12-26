@@ -15,10 +15,15 @@ export function LibraryPage({ mode = "library" }: { mode?: string }) {
   const [developers, setDevelopers] = useState<Developer[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const title =
-    mode === "favorites" ? "Your favorites" :
-    mode === "following" ? "Creators you follow" :
-    mode === "downloads" ? "Your downloads" :
-    mode === "history" ? "Recently discovered" : "Your library";
+    mode === "favorites"
+      ? "Your favorites"
+      : mode === "following"
+        ? "Creators you follow"
+        : mode === "downloads"
+          ? "Your downloads"
+          : mode === "history"
+            ? "Recently discovered"
+            : "Your library";
 
   useEffect(() => {
     let active = true;
@@ -46,34 +51,72 @@ export function LibraryPage({ mode = "library" }: { mode?: string }) {
       <PageTitle
         title={title}
         description="Keep the public creations and creators you like close."
-        action={<Link to="/collections" className="button outline"><Folder size={15} />My collections</Link>}
+        action={
+          <Link to="/collections" className="button outline">
+            <Folder size={15} />
+            My collections
+          </Link>
+        }
       />
       <DemoNotice />
       {mode === "following" ? (
         status === "loading" ? (
           <Empty title="Loading creators" description="Reading public creators from Cloudflare." />
         ) : status === "error" ? (
-          <Empty title="Creators unavailable" description="The creator directory could not be reached." />
+          <Empty
+            title="Creators unavailable"
+            description="The creator directory could not be reached."
+          />
         ) : followedCreators.length ? (
-          <div className="developer-grid">{followedCreators.map((developer) => <DeveloperCard key={developer.username} developer={developer} />)}</div>
+          <div className="developer-grid">
+            {followedCreators.map((developer) => (
+              <DeveloperCard key={developer.username} developer={developer} />
+            ))}
+          </div>
         ) : (
-          <Empty title="Find your people" description="Follow a creator with published work to see them here.">
-            <Link to="/developers" className="button">Discover creators</Link>
+          <Empty
+            title="Find your people"
+            description="Follow a creator with published work to see them here."
+          >
+            <Link to="/developers" className="button">
+              Discover creators
+            </Link>
           </Empty>
         )
       ) : mode === "downloads" ? (
-        <Empty title="No downloads yet" description="Real downloads will appear here after verified releases and safe file storage are enabled." />
+        <Empty
+          title="No downloads yet"
+          description="Real downloads will appear here after verified releases and safe file storage are enabled."
+        />
       ) : mode === "history" ? (
-        <Empty title="Browsing history is off" description="NEXORA does not track your browsing history in this version." />
+        <Empty
+          title="Browsing history is off"
+          description="NEXORA does not track your browsing history in this version."
+        />
       ) : status === "loading" ? (
-        <Empty title="Loading your library" description="Reading public project details for your saved items." />
+        <Empty
+          title="Loading your library"
+          description="Reading public project details for your saved items."
+        />
       ) : status === "error" ? (
-        <Empty title="Library unavailable" description="The public project catalogue could not be reached." />
+        <Empty
+          title="Library unavailable"
+          description="The public project catalogue could not be reached."
+        />
       ) : savedProjects.length ? (
-        <div className="project-grid">{savedProjects.map((project) => <ProjectCard key={project.id} project={project} />)}</div>
+        <div className="project-grid">
+          {savedProjects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
       ) : (
-        <Empty title="Make room for your next favorite" description="Tap the heart on any published project to save it in this browser.">
-          <Link to="/explore" className="button">Explore NEXORA</Link>
+        <Empty
+          title="Make room for your next favorite"
+          description="Tap the heart on any published project to save it in this browser."
+        >
+          <Link to="/explore" className="button">
+            Explore NEXORA
+          </Link>
         </Empty>
       )}
     </>
@@ -117,15 +160,25 @@ export function CollectionsPage() {
         title="Your collections"
         description="Organize your discoveries into something uniquely yours."
         action={
-          <button className="button" onClick={() => { setName(""); setPublic(false); setModal("create"); }}>
-            <Plus size={16} />New collection
+          <button
+            className="button"
+            onClick={() => {
+              setName("");
+              setPublic(false);
+              setModal("create");
+            }}
+          >
+            <Plus size={16} />
+            New collection
           </button>
         }
       />
       <DemoNotice />
       {collection ? (
         <>
-          <button className="button outline small" onClick={() => setSelected("")}>← All collections</button>
+          <button className="button outline small" onClick={() => setSelected("")}>
+            ← All collections
+          </button>
           <h2 className="subheading">{collection.name}</h2>
           {loadState === "loading" ? (
             <Empty title="Loading saved projects" description="Reading the public catalogue." />
@@ -136,9 +189,15 @@ export function CollectionsPage() {
                   <ProjectCard project={project} />
                   <button
                     className="report-link"
-                    onClick={() => state.setCollections((previous) => previous.map((item) =>
-                      item.id === collection.id ? { ...item, items: item.items.filter((id) => id !== project.id) } : item,
-                    ))}
+                    onClick={() =>
+                      state.setCollections((previous) =>
+                        previous.map((item) =>
+                          item.id === collection.id
+                            ? { ...item, items: item.items.filter((id) => id !== project.id) }
+                            : item,
+                        ),
+                      )
+                    }
                   >
                     Remove from collection
                   </button>
@@ -148,7 +207,11 @@ export function CollectionsPage() {
           ) : (
             <Empty
               title="No available projects in this collection"
-              description={loadState === "error" ? "The public catalogue could not be reached." : "Add a published project from its detail page. Unpublished projects do not appear here."}
+              description={
+                loadState === "error"
+                  ? "The public catalogue could not be reached."
+                  : "Add a published project from its detail page. Unpublished projects do not appear here."
+              }
             />
           )}
         </>
@@ -161,13 +224,34 @@ export function CollectionsPage() {
                 <span>{item.items.length} creations</span>
               </button>
               <div>
-                <button className="collection-name" onClick={() => setSelected(item.id)}>{item.name}</button>
-                <span>{item.public ? <Globe2 size={12} /> : <Lock size={12} />} {item.public ? "Public preview" : "Private"}</span>
+                <button className="collection-name" onClick={() => setSelected(item.id)}>
+                  {item.name}
+                </button>
+                <span>
+                  {item.public ? <Globe2 size={12} /> : <Lock size={12} />}{" "}
+                  {item.public ? "Public preview" : "Private"}
+                </span>
                 <div className="collection-actions">
-                  <button className="icon-button" aria-label={`Rename ${item.name}`} onClick={() => { setName(item.name); setPublic(item.public); setSelected(item.id); setModal("edit"); }}>
+                  <button
+                    className="icon-button"
+                    aria-label={`Rename ${item.name}`}
+                    onClick={() => {
+                      setName(item.name);
+                      setPublic(item.public);
+                      setSelected(item.id);
+                      setModal("edit");
+                    }}
+                  >
                     <Pencil size={14} />
                   </button>
-                  <button className="icon-button" aria-label={`Delete ${item.name}`} onClick={() => { setSelected(item.id); setModal("delete"); }}>
+                  <button
+                    className="icon-button"
+                    aria-label={`Delete ${item.name}`}
+                    onClick={() => {
+                      setSelected(item.id);
+                      setModal("delete");
+                    }}
+                  >
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -176,31 +260,86 @@ export function CollectionsPage() {
           ))}
         </div>
       ) : (
-        <Empty title="No collections yet" description="Create a collection to group published projects saved in this browser." />
+        <Empty
+          title="No collections yet"
+          description="Create a collection to group published projects saved in this browser."
+        />
       )}
 
-      <Dialog open={!!modal} onOpenChange={(open) => { if (!open) { setModal(""); setSelected(""); } }}>
+      <Dialog
+        open={!!modal}
+        onOpenChange={(open) => {
+          if (!open) {
+            setModal("");
+            setSelected("");
+          }
+        }}
+      >
         <DialogContent>
-          <DialogTitle>{modal === "delete" ? "Delete collection?" : modal === "edit" ? "Edit collection" : "Create a collection"}</DialogTitle>
-          <DialogDescription>Collections are stored in this browser only. Public visibility is preview metadata, not remote sharing.</DialogDescription>
+          <DialogTitle>
+            {modal === "delete"
+              ? "Delete collection?"
+              : modal === "edit"
+                ? "Edit collection"
+                : "Create a collection"}
+          </DialogTitle>
+          <DialogDescription>
+            Collections are stored in this browser only. Public visibility is preview metadata, not
+            remote sharing.
+          </DialogDescription>
           {modal === "delete" ? (
-            <button className="button danger" onClick={() => { state.setCollections((previous) => previous.filter((item) => item.id !== selected)); setSelected(""); setModal(""); }}>
+            <button
+              className="button danger"
+              onClick={() => {
+                state.setCollections((previous) => previous.filter((item) => item.id !== selected));
+                setSelected("");
+                setModal("");
+              }}
+            >
               Confirm deletion
             </button>
           ) : (
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              if (modal === "edit") {
-                state.setCollections((previous) => previous.map((item) => item.id === selected ? { ...item, name: name.trim(), public: isPublic } : item));
-              } else {
-                state.setCollections((previous) => [...previous, { id: crypto.randomUUID(), name: name.trim(), items: [], public: isPublic }]);
-              }
-              setModal("");
-              setSelected("");
-              toast.success("Collection saved in this browser.");
-            }}>
-              <label>Collection name<input required aria-label="Collection name" minLength={2} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} /></label>
-              <label className="check-label"><input type="checkbox" checked={isPublic} onChange={(event) => setPublic(event.target.checked)} />Public preview</label>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (modal === "edit") {
+                  state.setCollections((previous) =>
+                    previous.map((item) =>
+                      item.id === selected
+                        ? { ...item, name: name.trim(), public: isPublic }
+                        : item,
+                    ),
+                  );
+                } else {
+                  state.setCollections((previous) => [
+                    ...previous,
+                    { id: crypto.randomUUID(), name: name.trim(), items: [], public: isPublic },
+                  ]);
+                }
+                setModal("");
+                setSelected("");
+                toast.success("Collection saved in this browser.");
+              }}
+            >
+              <label>
+                Collection name
+                <input
+                  required
+                  aria-label="Collection name"
+                  minLength={2}
+                  maxLength={60}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </label>
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={isPublic}
+                  onChange={(event) => setPublic(event.target.checked)}
+                />
+                Public preview
+              </label>
               <button className="button">Save collection</button>
             </form>
           )}
