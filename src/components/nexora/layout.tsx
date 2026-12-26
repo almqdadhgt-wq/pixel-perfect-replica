@@ -98,13 +98,13 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="top-brand">
           <button
             className="icon-button mobile-toggle"
-            aria-label="Open navigation"
+            aria-label={ar ? "فتح قائمة التنقل" : "Open navigation"}
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
             <Menu size={22} />
           </button>
-          <Link to="/" aria-label="NEXORA home">
+          <Link to="/" aria-label={ar ? "الصفحة الرئيسية لـ NEXORA" : "NEXORA home"}>
             <Brand />
           </Link>
         </div>
@@ -116,19 +116,19 @@ export function Layout({ children }: { children: ReactNode }) {
           <button
             className="language-button"
             onClick={() => state.setLang(ar ? "en" : "ar")}
-            aria-label="Change language"
+            aria-label={ar ? "تغيير اللغة" : "Change language"}
           >
             {ar ? "EN" : "العربية"}
           </button>
-          <Link to="/search" className="icon-button" aria-label="Search NEXORA">
+          <Link to="/search" className="icon-button" aria-label={ar ? "البحث في NEXORA" : "Search NEXORA"}>
             <Search size={20} />
           </Link>
-          <Link to="/notifications" className="icon-button" aria-label="Notifications">
+          <Link to="/notifications" className="icon-button" aria-label={ar ? "الإشعارات" : "Notifications"}>
             <Bell size={19} />
           </Link>
           <span className="vertical-line" />
           <DropdownMenu>
-            <DropdownMenuTrigger className="user-trigger" aria-label="Account menu">
+            <DropdownMenuTrigger className="user-trigger" aria-label={ar ? "قائمة الحساب" : "Account menu"}>
               <span className="user-avatar">
                 {state.profile.name ? state.profile.name.slice(0, 2) : "N"}
               </span>
@@ -155,7 +155,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {mobile && (
         <button
           className="nav-backdrop"
-          aria-label="Close navigation"
+          aria-label={ar ? "إغلاق قائمة التنقل" : "Close navigation"}
           onClick={() => setMobile(false)}
         />
       )}
@@ -170,7 +170,7 @@ export function Layout({ children }: { children: ReactNode }) {
         >
           <Search size={16} />
           <input
-            aria-label="Quick search"
+            aria-label={ar ? "بحث سريع" : "Quick search"}
             placeholder={ar ? "ابحث عن فكرة…" : "Find something…"}
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -204,10 +204,10 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
         <div className="sidebar-bottom">
           <span className="status-dot" />
-          <span>{ar ? "مساحة قيد التجهيز" : "Workspace in preparation"}</span>
+          <span>{ar ? "بعض الميزات قيد التجهيز" : "Some features are still in development"}</span>
           <button
             className="icon-button"
-            aria-label="Collapse sidebar"
+            aria-label={ar ? "طي الشريط الجانبي" : "Collapse sidebar"}
             onClick={() => setCollapsed(!collapsed)}
           >
             <PanelLeftClose size={16} />
@@ -222,7 +222,7 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
         {children}
         <footer>
-          <Link to="/" aria-label="NEXORA footer home">
+          <Link to="/" aria-label={ar ? "الصفحة الرئيسية لـ NEXORA" : "NEXORA footer home"}>
             <Brand />
           </Link>
           <span>{ar ? "صُنع للأفكار التي تستحق." : "For ideas worth making."}</span>
