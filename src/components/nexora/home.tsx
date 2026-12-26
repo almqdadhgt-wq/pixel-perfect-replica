@@ -19,16 +19,18 @@ export function HomePage() {
   const { lang, drafts } = useDemo();
   const ar = lang === "ar";
   const [published, setPublished] = useState<Project[]>([]);
-  const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
     let active = true;
     getPublicProjects({ limit: 6 })
       .then((items) => {
-        if (active) setPublished(items);
+        if (active) {
+          setPublished(items);
+          setCatalogStatus("ready");
+        }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setCatalogLoaded(true);
+      .catch(() => {
+        if (active) setCatalogStatus("error");
       });
     return () => {
       active = false;
@@ -81,13 +83,17 @@ export function HomePage() {
               ? ar
                 ? "مشاريع حقيقية منشورة ومتاحة للاستكشاف."
                 : "Real published projects, ready to explore."
-              : catalogLoaded
+              : catalogStatus === "error"
                 ? ar
-                  ? "الكتالوج ينتظر أول مشروع معتمد."
-                  : "The catalog is waiting for its first approved project."
-                : ar
-                  ? "جارٍ الاتصال بالكتالوج المنشور…"
-                  : "Connecting to the live catalog…"}
+                  ? "تعذر الاتصال بالكتالوج المنشور."
+                  : "The live catalogue could not be reached."
+                : catalogStatus === "ready"
+                  ? ar
+                    ? "الكتالوج ينتظر أول مشروع معتمد."
+                    : "The catalog is waiting for its first approved project."
+                  : ar
+                    ? "جارٍ الاتصال بالكتالوج المنشور…"
+                    : "Connecting to the live catalog…"}
           </span>
         </div>
         <div className="editorial-art" aria-hidden="true">
@@ -205,11 +211,23 @@ export function HomePage() {
             <span className="section-index">
               02 / {ar ? "المشاريع المنشورة" : "PUBLISHED WORK"}
             </span>
-            <h2>{ar ? "البداية لم تُكتب بعد." : "The first chapter is yours."}</h2>
+            <h2>
+              {catalogStatus === "error"
+                ? ar
+                  ? "الكتالوج غير متاح مؤقتاً."
+                  : "The catalogue is temporarily unavailable."
+                : ar
+                  ? "البداية لم تُكتب بعد."
+                  : "The first chapter is yours."}
+            </h2>
             <p>
-              {ar
-                ? "لن يظهر هنا إلا مشروع حقيقي بعد توصيل النشر ومراجعته. كن جزءًا من البداية."
-                : "Only real, reviewed projects appear here. Be part of the beginning."}
+              {catalogStatus === "error"
+                ? ar
+                  ? "تعذر جلب بيانات المشاريع من Cloudflare. لا نستبدلها بمحتوى تجريبي."
+                  : "Project data could not be retrieved from Cloudflare. No sample listings are substituted."
+                : ar
+                  ? "لن يظهر هنا إلا مشروع حقيقي منشور عبر API. كن جزءًا من البداية."
+                  : "Only real projects returned by the API appear here. Be part of the beginning."}
             </p>
           </div>
           <Link to="/publish" className="button outline">
@@ -255,7 +273,7 @@ export function HomePage() {
             <ShieldCheck size={23} />
             <div>
               <b>{ar ? "النشر بعد المراجعة" : "Review before publishing"}</b>
-              <p>{ar ? "ينتظر ربط خدمات التشغيل" : "Authentication and file storage pending"}</p>
+              <p>{ar ? "الحسابات تعمل؛ تخزين الملفات ورفعها عبر R2 قيد التجهيز" : "Accounts are active; R2 file storage and uploads are still pending"}</p>
             </div>
           </div>
           <Link to="/documentation" className="preview-link">
