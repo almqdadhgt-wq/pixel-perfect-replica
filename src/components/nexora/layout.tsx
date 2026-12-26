@@ -236,8 +236,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <small>
             © 2026 NEXORA ·{" "}
             {ar
-              ? "API وقاعدة البيانات متصلتان · الحسابات وR2 قيد التجهيز"
-              : "API and database connected · accounts and R2 pending"}
+              ? "API وقاعدة البيانات متصلتان، والحسابات والمحادثات الخاصة والجماعية تعمل. R2 ورفع الملفات والتحقق بالبريد واستعادة الحساب والبث الفوري وإيصالات القراءة والإشراف الكامل قيد التجهيز."
+              : "API and database are connected, and accounts plus private/group chats are active. R2, file uploads, email verification, account recovery, live delivery, read receipts and full moderation are still pending."}
           </small>
         </footer>
       </main>
@@ -271,8 +271,8 @@ export function DemoNotice() {
     <div className="demo-notice">
       <span className="status-dot" />
       {lang === "ar"
-        ? "الحسابات والمحادثات متصلة بـCloudflare. المسودات والمفضلة والمتابعات والمجموعات ما زالت محفوظة محلياً حتى ربط واجهات مزامنتها بقاعدة D1."
-        : "Accounts and messaging use Cloudflare. Drafts, favorites, follows and collections remain local to this browser until their D1 sync endpoints are connected."}
+        ? "الحسابات والمحادثات الخاصة والجماعية متصلة بـCloudflare. أما مسودات المشاريع والملف المحلي والمفضلة والمتابعات ومجموعات المكتبة فتظل في جلسة المتصفح ولا تتم مزامنتها مع D1."
+        : "Accounts and private/group conversations use Cloudflare. Project drafts, the local profile, favorites, follows and library collections remain in this browser session and are not synced to D1."}
     </div>
   );
 }
