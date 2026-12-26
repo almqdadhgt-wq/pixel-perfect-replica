@@ -527,8 +527,13 @@ export function PlatformPage({ kind }: { kind: string }) {
             </li>
             <li>
               {ar
-                ? "تفعيل R2 ورفع الملفات وفحصها قبل التوزيع."
-                : "Enable R2 and implement file uploads and scanning before distribution."}
+                ? "تفعيل R2 ورفع الملفات والتحقق من نوعها وحجمها وفحصها ومراجعتها قبل التنزيل."
+                : "R2 storage, file uploads, type and size validation, scanning, moderation and controlled downloads."}
+            </li>
+            <li>
+              {ar
+                ? "التحقق من البريد واستعادة الحساب."
+                : "Email verification and account recovery."}
             </li>
             <li>
               {ar
