@@ -12,9 +12,10 @@ import {
 import { toast } from "sonner";
 import { PageTitle, Empty } from "./layout";
 import { DetailPage } from "./marketplace";
-import { getPublicProjects } from "@/lib/nexora-api";
+import { useAccount } from "./auth";
+import { useDemo } from "./state";
+import { getPublicProjects, NEXORA_API_URL } from "@/lib/nexora-api";
 import type { Project } from "@/lib/catalog";
-import { NEXORA_API_URL } from "@/lib/nexora-api";
 
 type CreatorGame = {
   slug: string;
@@ -31,23 +32,57 @@ type CreatorGame = {
   status?: string;
 };
 
+type ApiResult<T> = {
+  ok: boolean;
+  data: T;
+  error?: { message?: string };
+};
+
 async function api<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("Accept", "application/json");
   if (init?.body) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(NEXORA_API_URL + path, { ...init, headers, credentials: "omit" });
-  const result = await response.json();
-  if (!response.ok || !result.ok) throw new Error(result.error?.message || "Request failed.");
-  return result.data as T;
+  const response = await fetch(NEXORA_API_URL + path, {
+    ...init,
+    headers,
+    credentials: "omit",
+  });
+  const result = (await response.json()) as ApiResult<T>;
+  if (!response.ok || !result.ok) {
+    throw new Error(result.error?.message || `Request failed (${response.status}).`);
+  }
+  return result.data;
+}
+
+function categoryLabel(category: string, ar: boolean) {
+  if (!ar) return category;
+  const labels: Record<string, string> = {
+    Action: "أكشن",
+    Adventure: "مغامرات",
+    Arcade: "أركيد",
+    Puzzle: "ألغاز",
+    Racing: "سباقات",
+    RPG: "لعب أدوار",
+    Strategy: "استراتيجية",
+    Other: "أخرى",
+  };
+  return labels[category] ?? category;
 }
 
 export function GamesHubPage() {
+  const { lang } = useDemo();
+  const ar = lang === "ar";
   const [games, setGames] = useState<CreatorGame[]>([]);
   const [legacyGames, setLegacyGames] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [refresh, setRefresh] = useState(0);
+
   useEffect(() => {
     let active = true;
+    setLoadState("loading");
+    setErrorMessage("");
     Promise.all([
       api<CreatorGame[]>("/api/games/catalog"),
       getPublicProjects({ type: "game", limit: 50 }),
@@ -56,123 +91,171 @@ export function GamesHubPage() {
         if (active) {
           setGames(items);
           setLegacyGames(projects);
+          setLoadState("ready");
         }
       })
-      .catch(() => {
-        if (active) toast.error("Could not load all game listings.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+      .catch((error: unknown) => {
+        if (active) {
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : ar
+                ? "تعذر الاتصال بكتالوج الألعاب."
+                : "Could not connect to the games catalogue.",
+          );
+          setLoadState("error");
+        }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [ar, refresh]);
+
   return (
     <>
       <PageTitle
-        title="Games marketplace"
-        description="Discover browser games and Android releases published by independent creators."
+        title={ar ? "سوق الألعاب" : "Games marketplace"}
+        description={
+          ar
+            ? "اكتشف ألعاب المتصفح وإصدارات أندرويد التي نشرها أصحابها."
+            : "Discover browser games and Android releases published by independent creators."
+        }
         action={
           <Link className="button" to="/submit-game">
-            <Plus size={16} /> Submit a game
+            <Plus size={16} /> {ar ? "انشر لعبة" : "Submit a game"}
           </Link>
         }
       />
       <div className="platform-panel">
         <div className="collection-actions">
           <b>
-            <Globe2 size={17} /> Browser games
+            <Globe2 size={17} /> {ar ? "ألعاب المتصفح" : "Browser games"}
           </b>
-          <span className="tiny">Play in a sandboxed frame</span>
+          <span className="tiny">
+            {ar ? "تعمل داخل إطار معزول" : "Play in a sandboxed frame"}
+          </span>
         </div>
         <div className="collection-actions">
           <b>
-            <Smartphone size={17} /> Android games
+            <Smartphone size={17} /> {ar ? "ألعاب أندرويد" : "Android games"}
           </b>
-          <span className="tiny">Download release packages from the creator</span>
+          <span className="tiny">
+            {ar ? "روابط التنزيل يضيفها أصحاب الألعاب" : "Download links are supplied by creators"}
+          </span>
         </div>
       </div>
-      {loading ? (
-        <Empty title="Loading games" description="Reading the public creator-game catalogue." />
-      ) : games.length ? (
-        <div className="project-grid catalog-grid">
-          {games.map((game) => (
-            <article className="project-card" key={game.slug}>
-              <div className="project-card-art">
-                {game.icon_url ? (
-                  <img src={game.icon_url} alt="" loading="lazy" />
-                ) : (
-                  <Gamepad2 size={42} />
-                )}
+      {loadState === "loading" ? (
+        <Empty
+          title={ar ? "جارٍ تحميل الألعاب" : "Loading games"}
+          description={
+            ar ? "نقرأ الكتالوج الفعلي من Cloudflare." : "Reading the live game catalogue from Cloudflare."
+          }
+        />
+      ) : loadState === "error" ? (
+        <Empty
+          title={ar ? "تعذر تحميل كتالوج الألعاب" : "Games catalogue unavailable"}
+          description={errorMessage}
+        >
+          <button className="button" onClick={() => setRefresh((value) => value + 1)}>
+            {ar ? "إعادة المحاولة" : "Retry"}
+          </button>
+        </Empty>
+      ) : games.length || legacyGames.length ? (
+        <>
+          {games.length > 0 && (
+            <div className="project-grid catalog-grid">
+              {games.map((game) => (
+                <article className="project-card" key={game.slug}>
+                  <div className="project-card-art">
+                    {game.icon_url ? (
+                      <img src={game.icon_url} alt="" loading="lazy" />
+                    ) : (
+                      <Gamepad2 size={42} />
+                    )}
+                  </div>
+                  <div className="project-card-content">
+                    <div className="collection-actions">
+                      <span className="tiny">{categoryLabel(game.category, ar)}</span>
+                      <span className="tiny">v{game.version}</span>
+                    </div>
+                    <h3>{game.title}</h3>
+                    <p>{game.description}</p>
+                    <div className="tag-list">
+                      {(game.platform === "both"
+                        ? [ar ? "المتصفح" : "Browser", "Android"]
+                        : [
+                            game.platform === "web"
+                              ? ar
+                                ? "المتصفح"
+                                : "Browser"
+                              : "Android",
+                          ]
+                      ).map((label) => (
+                        <span key={label}>{label}</span>
+                      ))}
+                    </div>
+                    <div className="collection-actions">
+                      <span className="tiny">@{game.username || (ar ? "مطور" : "creator")}</span>
+                      <Link className="button small" to="/games/$slug" params={{ slug: game.slug }}>
+                        {ar ? "افتح اللعبة" : "Open game"}
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          {legacyGames.length > 0 && (
+            <section>
+              <h2 className="subheading">
+                {ar ? "ألعاب NEXORA المنشورة الأخرى" : "Other published NEXORA games"}
+              </h2>
+              <div className="project-grid catalog-grid">
+                {legacyGames.map((project) => (
+                  <article className="platform-panel" key={project.id}>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <Link
+                      className="button outline small"
+                      to="/games/$slug"
+                      params={{ slug: project.slug || project.id }}
+                    >
+                      {ar ? "صفحة المشروع" : "Open project page"}
+                    </Link>
+                  </article>
+                ))}
               </div>
-              <div className="project-card-content">
-                <div className="collection-actions">
-                  <span className="tiny">{game.category}</span>
-                  <span className="tiny">v{game.version}</span>
-                </div>
-                <h3>{game.title}</h3>
-                <p>{game.description}</p>
-                <div className="tag-list">
-                  {(game.platform === "both"
-                    ? ["Browser", "Android"]
-                    : [game.platform === "web" ? "Browser" : "Android"]
-                  ).map((x) => (
-                    <span key={x}>{x}</span>
-                  ))}
-                </div>
-                <div className="collection-actions">
-                  <span className="tiny">by @{game.username || "creator"}</span>
-                  <Link className="button small" to="/games/$slug" params={{ slug: game.slug }}>
-                    Open game
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+            </section>
+          )}
+        </>
       ) : (
         <Empty
-          title="No creator games published yet"
-          description="Be the first to publish a browser game or an Android release on NEXORA."
+          title={ar ? "لا توجد ألعاب منشورة بعد" : "No games published yet"}
+          description={
+            ar
+              ? "الكتالوج الفعلي فارغ حالياً. ستظهر الألعاب بعد نشرها عبر واجهة NEXORA."
+              : "The live catalogue is currently empty. Games appear here after they are published through the NEXORA API."
+          }
         >
           <Link className="button" to="/submit-game">
-            Submit the first game
+            {ar ? "انشر أول لعبة" : "Submit the first game"}
           </Link>
         </Empty>
       )}
-      {legacyGames.length > 0 && (
-        <section>
-          <h2 className="subheading">Other published NEXORA games</h2>
-          <div className="project-grid catalog-grid">
-            {legacyGames.map((project) => (
-              <article className="platform-panel" key={project.id}>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <Link
-                  className="button outline small"
-                  to="/games/$slug"
-                  params={{ slug: project.slug || project.id }}
-                >
-                  Open project page
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
       <div className="demo-notice">
-        <ShieldCheck size={16} /> Browser games run in a restricted iframe. Android APKs are
-        downloaded from HTTPS links; NEXORA does not install or execute APK files.
+        <ShieldCheck size={16} />
+        {ar
+          ? "ألعاب المتصفح تعمل داخل إطار مقيّد. روابط ملفات APK خارجية؛ لا ترفع NEXORA الملفات أو تفحصها أو تثبّتها حالياً."
+          : "Browser games run in a restricted iframe. APK links are external; NEXORA does not host, scan, or install those files yet."}
       </div>
     </>
   );
 }
 
 export function SubmitGamePage() {
-  const [token] = useState(() =>
-    typeof window === "undefined" ? "" : sessionStorage.getItem("nexora_token") || "",
-  );
+  const { token, user, ready } = useAccount();
+  const { lang } = useDemo();
+  const ar = lang === "ar";
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Arcade");
@@ -183,20 +266,57 @@ export function SubmitGamePage() {
   const [iconUrl, setIconUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState<CreatorGame[]>([]);
-  async function loadMine() {
+  const [mineStatus, setMineStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [mineError, setMineError] = useState("");
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!token) {
+      setMine([]);
+      setMineStatus("idle");
+      return;
+    }
+    let active = true;
+    setMineStatus("loading");
+    api<CreatorGame[]>("/api/creator/games", token)
+      .then((items) => {
+        if (active) {
+          setMine(items);
+          setMineStatus("ready");
+          setMineError("");
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setMineStatus("error");
+          setMineError(
+            error instanceof Error ? error.message : ar ? "تعذر تحميل ألعابك." : "Could not load your games.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [ar, ready, token]);
+
+  async function refreshMine() {
     if (!token) return;
     try {
-      setMine(await api<CreatorGame[]>("/api/creator/games", token));
-    } catch {
-      /* sign-in may have expired */
+      const items = await api<CreatorGame[]>("/api/creator/games", token);
+      setMine(items);
+      setMineStatus("ready");
+      setMineError("");
+    } catch (error) {
+      setMineStatus("error");
+      setMineError(
+        error instanceof Error ? error.message : ar ? "تعذر تحديث القائمة." : "Could not refresh your list.",
+      );
     }
   }
-  useEffect(() => {
-    void loadMine();
-  }, [token]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!token) return;
+    if (!token || busy) return;
     setBusy(true);
     try {
       const game = await api<{ slug: string }>("/api/creator/games", token, {
@@ -212,159 +332,219 @@ export function SubmitGamePage() {
           iconUrl,
         }),
       });
-      toast.success("Your game is now listed in the NEXORA marketplace.");
+      toast.success(
+        ar
+          ? "تم نشر بيانات اللعبة عبر واجهة NEXORA."
+          : "The game listing was published through the NEXORA API.",
+      );
       setTitle("");
       setDescription("");
       setWebUrl("");
       setAndroidUrl("");
       setIconUrl("");
-      await loadMine();
-      window.location.assign("/games/" + game.slug);
+      await refreshMine();
+      window.location.assign("/games/" + encodeURIComponent(game.slug));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not publish this game.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : ar
+            ? "تعذر نشر بيانات اللعبة."
+            : "Could not publish the game listing.",
+      );
     } finally {
       setBusy(false);
     }
   }
+
+  if (!ready) {
+    return (
+      <Empty
+        title={ar ? "جارٍ التحقق من الحساب" : "Checking account"}
+        description={ar ? "نراجع جلسة الدخول." : "Verifying your account session."}
+      />
+    );
+  }
+
   return (
     <>
       <PageTitle
-        title="Publish a game"
-        description="List a browser game, an Android release, or both under your creator account."
+        title={ar ? "انشر لعبة" : "Publish a game"}
+        description={
+          ar
+            ? "أرسل بيانات لعبة المتصفح أو إصدار أندرويد أو كليهما إلى كتالوج NEXORA."
+            : "Submit a browser game, an Android release, or both to the NEXORA catalogue."
+        }
       />
-      {!token ? (
+      {!user ? (
         <div className="platform-panel">
-          <h2>Sign in required</h2>
-          <p>Create an account or sign in before publishing a game.</p>
+          <h2>{ar ? "يلزم تسجيل الدخول" : "Sign in required"}</h2>
+          <p>
+            {ar
+              ? "أنشئ حساباً أو سجّل الدخول قبل نشر لعبة."
+              : "Create an account or sign in before publishing a game."}
+          </p>
           <Link className="button" to="/login">
-            Sign in
+            {ar ? "تسجيل الدخول" : "Sign in"}
           </Link>
         </div>
       ) : (
         <form className="platform-panel profile-form" onSubmit={submit}>
           <label>
-            Game title
+            {ar ? "اسم اللعبة" : "Game title"}
             <input
               required
               minLength={3}
               maxLength={80}
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="My awesome game"
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder={ar ? "اسم لعبتك" : "My game"}
             />
           </label>
           <label>
-            Description
+            {ar ? "الوصف" : "Description"}
             <textarea
               required
               minLength={20}
               maxLength={4000}
               rows={5}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe gameplay, controls and features."
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder={
+                ar
+                  ? "اشرح أسلوب اللعب والتحكم والميزات."
+                  : "Describe gameplay, controls and features."
+              }
             />
           </label>
           <label>
-            Category
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {[
-                "Action",
-                "Adventure",
-                "Arcade",
-                "Puzzle",
-                "Racing",
-                "RPG",
-                "Strategy",
-                "Other",
-              ].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
+            {ar ? "التصنيف" : "Category"}
+            <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              {["Action", "Adventure", "Arcade", "Puzzle", "Racing", "RPG", "Strategy", "Other"].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {categoryLabel(value, ar)}
+                  </option>
+                ),
+              )}
             </select>
           </label>
           <label>
-            Target platform
+            {ar ? "المنصة المستهدفة" : "Target platform"}
             <select
               value={platform}
-              onChange={(e) => setPlatform(e.target.value as "web" | "android" | "both")}
+              onChange={(event) => setPlatform(event.target.value as "web" | "android" | "both")}
             >
-              <option value="web">Browser game</option>
-              <option value="android">Android game</option>
-              <option value="both">Browser + Android</option>
+              <option value="web">{ar ? "لعبة متصفح" : "Browser game"}</option>
+              <option value="android">{ar ? "لعبة أندرويد" : "Android game"}</option>
+              <option value="both">{ar ? "المتصفح وأندرويد" : "Browser + Android"}</option>
             </select>
           </label>
           {(platform === "web" || platform === "both") && (
             <label>
-              Playable browser URL
+              {ar ? "رابط تشغيل اللعبة في المتصفح" : "Playable browser URL"}
               <input
                 required
                 type="url"
                 inputMode="url"
-                placeholder="https://your-game.example"
+                placeholder="https://"
                 value={webUrl}
-                onChange={(e) => setWebUrl(e.target.value)}
+                onChange={(event) => setWebUrl(event.target.value)}
               />
-              <small>Use a hosted HTML5/WebGL game URL. It will open in a sandboxed frame.</small>
+              <small>
+                {ar
+                  ? "أدخل رابط لعبة HTML5/WebGL مستضافة. ستُفتح داخل إطار معزول."
+                  : "Use a hosted HTML5/WebGL game URL. It opens in a sandboxed frame."}
+              </small>
             </label>
           )}
           {(platform === "android" || platform === "both") && (
             <label>
-              Android APK download URL
+              {ar ? "رابط تنزيل APK لأندرويد" : "Android APK download URL"}
               <input
                 required
                 type="url"
                 inputMode="url"
-                placeholder="https://downloads.example/game.apk"
+                placeholder="https://"
                 value={androidUrl}
-                onChange={(e) => setAndroidUrl(e.target.value)}
+                onChange={(event) => setAndroidUrl(event.target.value)}
               />
               <small>
-                HTTPS link to a release you control. The package is not uploaded to NEXORA storage.
+                {ar
+                  ? "رابط HTTPS لإصدار تملك حق توزيعه. لا تُرفع الحزمة إلى تخزين NEXORA."
+                  : "HTTPS link to a release you control. The package is not uploaded to NEXORA storage."}
               </small>
             </label>
           )}
           <label>
-            Version
+            {ar ? "الإصدار" : "Version"}
             <input
               required
               maxLength={24}
               pattern="[0-9A-Za-z][0-9A-Za-z.+_-]{0,23}"
               value={version}
-              onChange={(e) => setVersion(e.target.value)}
+              onChange={(event) => setVersion(event.target.value)}
             />
           </label>
           <label>
-            Icon or cover image URL (optional)
+            {ar ? "رابط الأيقونة أو الغلاف (اختياري)" : "Icon or cover image URL (optional)"}
             <input
               type="url"
               placeholder="https://"
               value={iconUrl}
-              onChange={(e) => setIconUrl(e.target.value)}
+              onChange={(event) => setIconUrl(event.target.value)}
             />
           </label>
           <div className="demo-notice">
-            <UploadCloud size={16} /> Only HTTPS URLs are accepted. Do not link to files you do not
-            own or have permission to distribute.
+            <UploadCloud size={16} />
+            {ar
+              ? "هذا نموذج روابط وليس رفع ملفات. لا تضف إلا روابط HTTPS لملفات أو ألعاب تملك حق توزيعها."
+              : "This form accepts links, not file uploads. Add only HTTPS URLs for games or files you are allowed to distribute."}
           </div>
           <button className="button" type="submit" disabled={busy}>
-            {busy ? "Publishing…" : "Publish game"}
+            {busy
+              ? ar
+                ? "جارٍ النشر…"
+                : "Publishing…"
+              : ar
+                ? "نشر اللعبة"
+                : "Publish game"}
           </button>
         </form>
       )}
-      {mine.length > 0 && (
+      {mineStatus === "loading" && (
+        <p className="tiny">{ar ? "جارٍ تحميل ألعابك…" : "Loading your games…"}</p>
+      )}
+      {mineStatus === "error" && (
+        <div role="alert" className="demo-notice form-error">
+          {mineError}
+          <button className="button outline small" onClick={() => void refreshMine()}>
+            {ar ? "إعادة المحاولة" : "Retry"}
+          </button>
+        </div>
+      )}
+      {mineStatus === "ready" && (
         <section className="platform-panel">
-          <h2>Your published games</h2>
-          {mine.map((game) => (
-            <div className="collection-actions" key={game.slug}>
-              <b>{game.title}</b>
-              <span className="tiny">
-                {game.platform} · v{game.version}
-              </span>
-              <Link to="/games/$slug" params={{ slug: game.slug }}>
-                View
-              </Link>
-            </div>
-          ))}
+          <h2>{ar ? "ألعابك المنشورة" : "Your published games"}</h2>
+          {mine.length ? (
+            mine.map((game) => (
+              <div className="collection-actions" key={game.slug}>
+                <b>{game.title}</b>
+                <span className="tiny">
+                  {ar
+                    ? `${game.platform === "web" ? "المتصفح" : game.platform === "android" ? "أندرويد" : "المتصفح وأندرويد"} · الإصدار ${game.version}`
+                    : `${game.platform} · v${game.version}`}
+                </span>
+                <Link to="/games/$slug" params={{ slug: game.slug }}>
+                  {ar ? "عرض" : "View"}
+                </Link>
+              </div>
+            ))
+          ) : (
+            <p className="tiny">
+              {ar ? "لم تنشر ألعاباً من هذا الحساب بعد." : "You have not published any games from this account yet."}
+            </p>
+          )}
         </section>
       )}
     </>
@@ -372,16 +552,25 @@ export function SubmitGamePage() {
 }
 
 export function CreatorGamePage({ slug }: { slug: string }) {
+  const { lang } = useDemo();
+  const ar = lang === "ar";
   const [game, setGame] = useState<CreatorGame | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setFailed(false);
     api<CreatorGame>("/api/games/catalog/" + encodeURIComponent(slug))
       .then((item) => {
         if (active) setGame(item);
       })
       .catch(() => {
-        if (active) setGame(null);
+        if (active) {
+          setGame(null);
+          setFailed(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -390,9 +579,25 @@ export function CreatorGamePage({ slug }: { slug: string }) {
       active = false;
     };
   }, [slug]);
-  if (loading)
-    return <Empty title="Loading game" description="Loading its public release information." />;
-  if (!game) return <DetailPage slug={slug} />;
+
+  if (loading) {
+    return (
+      <Empty
+        title={ar ? "جارٍ تحميل اللعبة" : "Loading game"}
+        description={ar ? "نقرأ معلومات الإصدار المنشور." : "Loading its public release information."}
+      />
+    );
+  }
+  if (!game) {
+    if (failed) return <DetailPage slug={slug} />;
+    return (
+      <Empty
+        title={ar ? "اللعبة غير موجودة" : "Game not found"}
+        description={ar ? "لا توجد لعبة منشورة بهذا العنوان." : "No published game matches this address."}
+      />
+    );
+  }
+
   return (
     <>
       <PageTitle
@@ -400,25 +605,26 @@ export function CreatorGamePage({ slug }: { slug: string }) {
         description={game.description}
         action={
           <Link to="/games" className="button outline">
-            All games
+            {ar ? "كل الألعاب" : "All games"}
           </Link>
         }
       />
       <div className="platform-panel">
         <div className="collection-actions">
           <span>
-            {game.category} · v{game.version}
+            {categoryLabel(game.category, ar)} · {ar ? "الإصدار" : "v"}
+            {game.version}
           </span>
-          <span>by @{game.username}</span>
+          <span>@{game.username}</span>
         </div>
         {game.web_url && (
           <>
             <h2>
-              <Globe2 size={18} /> Play in browser
+              <Globe2 size={18} /> {ar ? "اللعب في المتصفح" : "Play in browser"}
             </h2>
             <div className="game-frame-wrap">
               <iframe
-                title={game.title + " browser game"}
+                title={game.title + (ar ? " لعبة متصفح" : " browser game")}
                 src={game.web_url}
                 sandbox="allow-scripts allow-forms allow-pointer-lock"
                 referrerPolicy="no-referrer"
@@ -427,8 +633,9 @@ export function CreatorGamePage({ slug }: { slug: string }) {
               />
             </div>
             <p className="tiny">
-              The game is isolated in a sandbox. Some games requiring unrestricted browser
-              permissions may not work.
+              {ar
+                ? "اللعبة معزولة داخل إطار مقيّد. قد لا تعمل بعض الألعاب التي تتطلب صلاحيات متصفح واسعة."
+                : "The game is isolated in a sandbox. Some games requiring unrestricted browser permissions may not work."}
             </p>
             <a
               className="button outline"
@@ -436,18 +643,19 @@ export function CreatorGamePage({ slug }: { slug: string }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <ExternalLink size={15} /> Open in a new tab
+              <ExternalLink size={15} /> {ar ? "فتح في علامة تبويب جديدة" : "Open in a new tab"}
             </a>
           </>
         )}
         {game.android_url && (
           <div className="platform-panel">
             <h2>
-              <Smartphone size={18} /> Android release
+              <Smartphone size={18} /> {ar ? "إصدار أندرويد" : "Android release"}
             </h2>
             <p>
-              Version {game.version}. Download is provided by the creator through an external HTTPS
-              host.
+              {ar
+                ? `الإصدار ${game.version}. يوفر المطور رابط التنزيل من استضافة HTTPS خارجية.`
+                : `Version ${game.version}. Download is provided by the creator through an external HTTPS host.`}
             </p>
             <a
               className="button"
@@ -456,11 +664,12 @@ export function CreatorGamePage({ slug }: { slug: string }) {
               rel="noopener noreferrer"
               referrerPolicy="no-referrer"
             >
-              <Smartphone size={16} /> Download Android package
+              <Smartphone size={16} /> {ar ? "تنزيل حزمة أندرويد" : "Download Android package"}
             </a>
             <p className="tiny">
-              NEXORA does not verify or install this APK. Check its publisher and permissions before
-              installing.
+              {ar
+                ? "لا تفحص NEXORA هذا الملف أو تثبّته. تحقق من الناشر والأذونات ومصدر الملف قبل التعامل معه."
+                : "NEXORA does not verify or install this APK. Check its publisher and permissions before installing."}
             </p>
           </div>
         )}
