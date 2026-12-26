@@ -1,62 +1,69 @@
 {
-  "source": "GitHub feature/cloudflare-nexora @ 524c937",
-  "scope": "Frontend integration; preserve existing Cloudflare API. No hosting migration or resource mutations.",
+  "source": "GitHub feature/cloudflare-nexora @ 524c937 integrated into current main frontend",
+  "scope": "Frontend integration and verification only; preserve the existing Cloudflare API/D1/KV. No hosting migration, paid resources, or Cloudflare resource mutations.",
   "capabilities": [
     {
       "capability": "frontend",
-      "source": "verified GitHub diffs",
-      "outcome": "integrate marketplace, accounts, messaging, arcade and creator games",
-      "status": "in_progress",
-      "next_action": "typecheck and browser QA"
+      "source": "main branch code and GitHub Actions",
+      "outcome": "marketplace, accounts, private/group messaging, arcade and creator-game screens are integrated; Arabic RTL and English LTR are supported",
+      "status": "implemented_ci_verified",
+      "next_action": "visual browser QA at 411x733 and desktop in both languages; preview/browser session was unavailable during this run"
+    },
+    {
+      "capability": "quality checks",
+      "source": "GitHub Actions run 52003669563",
+      "outcome": "Vitest, strict TypeScript, ESLint and production build all passed",
+      "status": "verified",
+      "next_action": "rerun after any further code change"
     },
     {
       "capability": "Cloudflare public API",
-      "source": "existing deployed endpoint",
-      "outcome": "preserve",
-      "status": "verified",
-      "next_action": "health HTTP 200; anonymous private reads HTTP 401"
+      "source": "existing deployed Worker endpoint referenced by src/lib/nexora-api.ts",
+      "outcome": "preserve existing Worker; frontend points to https://nexora-api.almqdadhgt-nexora.workers.dev",
+      "status": "existing_deployment_not_retested_this_turn",
+      "next_action": "retest health and anonymous private-route authorization from a reachable runtime"
     },
     {
       "capability": "D1 and KV",
-      "source": "API health",
-      "outcome": "preserve",
+      "source": "previous API-health record and existing integration",
+      "outcome": "preserve existing bindings and data",
       "status": "partially_verified",
-      "next_action": "D1 connector authentication failed; verify account permissions"
+      "next_action": "D1/KV inventory still needs correct Cloudflare connector permissions; do not mutate resources"
     },
     {
       "capability": "accounts and messages",
-      "source": "existing API",
-      "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "test UI and auth boundaries; no live account created"
+      "source": "existing Cloudflare API and frontend integration",
+      "outcome": "account registration/sign-in, private and group conversations, and stored messages are wired; message refresh is manual",
+      "status": "implemented_in_code_not_live_account_retested",
+      "next_action": "validate with an owner-approved test account; recovery/email verification, real-time delivery, read receipts and full moderation remain pending"
     },
     {
       "capability": "local workspace",
-      "source": "feature branch browser-local data",
-      "outcome": "session-only demonstration, no browser persistence of app data",
-      "status": "in_progress",
-      "next_action": "label limitation; D1 sync APIs remain pending"
+      "source": "React session state",
+      "outcome": "drafts, local profile, favorites, follows, reviews and library collections are session-only and are not synced to D1",
+      "status": "limitation_documented",
+      "next_action": "D1 synchronization APIs require separate backend implementation"
     },
     {
       "capability": "files/R2",
-      "source": "source and live health",
-      "outcome": "not enabled",
+      "source": "existing Worker health/status and repository roadmap",
+      "outcome": "not enabled; game and APK listings accept external HTTPS links rather than platform file uploads",
       "status": "pending",
-      "next_action": "owner approval, scanning and storage budget"
+      "next_action": "owner approval, upload limits, file-type validation, scanning, moderation and controlled-download design"
     },
     {
       "capability": "hosting",
-      "source": "existing app",
-      "outcome": "Lovable publishing only",
+      "source": "existing Lovable project",
+      "outcome": "no new hosting provider or paid resources were created",
       "status": "pending",
-      "next_action": "owner publishes after checks"
+      "next_action": "owner publishes after visual/browser QA and launch review"
     },
     {
-      "capability": "production security",
-      "source": "source roadmap",
-      "outcome": "not fully audited",
+      "capability": "production security and legal",
+      "source": "repository roadmap and owner requirements",
+      "outcome": "not fully audited; no recovery, email verification or full moderation claim",
       "status": "pending",
-      "next_action": "recovery, email verification, moderation and external API authorization audit"
+      "next_action": "recovery, email verification, authorization review, official support email, and owner-approved privacy and terms text"
     }
   ]
 }
